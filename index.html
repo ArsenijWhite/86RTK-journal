@@ -426,6 +426,8 @@ body {
 .lesson-sub .lesson-meta-row .type-badge.lecture { background: var(--accent-soft); color: var(--accent); border-color: rgba(56, 189, 248, 0.15); }
 .lesson-sub .lesson-meta-row .type-badge.practice { background: rgba(251, 191, 36, 0.12); color: var(--gold); border-color: rgba(251, 191, 36, 0.15); }
 .lesson-sub .lesson-meta-row .type-badge.lab { background: rgba(244, 114, 182, 0.12); color: var(--exam); border-color: rgba(244, 114, 182, 0.15); }
+.lesson-sub .lesson-meta-row .type-badge.exam { background: rgba(251, 191, 36, 0.14); color: var(--gold); border-color: rgba(251, 191, 36, 0.25); }
+.lesson-sub .lesson-meta-row .type-badge.consultation { background: rgba(139, 92, 246, 0.14); color: #a5b4fc; border-color: rgba(139, 92, 246, 0.25); }
 .lesson-sub .lesson-teachers { font-size: 12px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 4px; margin-top: 1px; }
 .lesson-sub .lesson-teachers .teacher-item { display: inline-flex; align-items: center; gap: 4px; font-size: 9px; padding: 1px 8px; border-radius: 10px; font-weight: 600; background: rgba(139, 92, 246, 0.12); color: #a5b4fc; border: 1px solid rgba(139, 92, 246, 0.15); text-transform: none; letter-spacing: 0.3px; }
 .lesson-sub .lesson-teachers .teacher-item .teacher-icon { font-size: 10px; opacity: 0.7; }
@@ -687,7 +689,7 @@ body {
             </svg>
             Сообщить о проблеме
         </button>
-        <div class="loader-version">v3.4.4.4</div>
+        <div class="loader-version">v3.4.4.4.8</div>
         <div class="copyright">by @skwared</div>
     </div>
 
@@ -775,7 +777,7 @@ body {
             <input type="text" id="search" placeholder="Поиск по фамилии" autocomplete="off">
             <div id="list"></div>
             <div class="footer">
-                <span class="version-text">v3.4.4.4</span>
+                <span class="version-text">v3.4.4.4.8</span>
                 <span class="copyright-text">by @skwared</span>
             </div>
         </div>
@@ -827,7 +829,7 @@ body {
                 </div>
             </div>
             <div class="footer">
-                <span class="version-text">v3.4.4.4</span>
+                <span class="version-text">v3.4.4.4.8</span>
                 <span class="copyright-text">by @skwared</span>
             </div>
         </div>
@@ -1150,43 +1152,43 @@ body {
         var PROXY_URL = 'https://schedule-proxy.arsenijbro5.workers.dev/';
         var BOT_TOKEN = '8559243948:AAFAW1LdoTmE1a0I1pTgOvv6c9jDLz_1nnI';
         var OWNER_CHAT_ID = '5753985995';
-        var APP_VERSION = '3.4.4.4';
+        var APP_VERSION = '3.4.4.4.8';
         var DAYS_RU = ['Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота'];
         var MONTHS_RU = ['янв', 'фев', 'мар', 'апр', 'май', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
         var TYPE_MAP = {
             'Лек': 'лекция', 'ЛР': 'лабораторная', 'ПР': 'практика',
-            'Лекция': 'лекция', 'Лабораторная': 'лабораторная', 'Практика': 'практика'
+            'Лекция': 'лекция', 'Лабораторная': 'лабораторная', 'Практика': 'практика',
+            'Экз': 'экзамен', 'Экзамен': 'экзамен',
+            'Конс': 'консультация', 'Консультация': 'консультация'
         };
 
         var CHANGELOG = [
             {
-                version: '3.4.4.4',
+                version: '3.4.4.4.8',
                 sections: [
                     {
                         title: '✨ Новое',
                         items: [
-                            'Изменен цвет фона на черный, добавлены эффекты стекла',
-                            'Плавающий нижний таб-бар в стиле «жидкого стекла» (iOS style)',
-                            'Свайп по таб-бару для переключения вкладок',
-                            'Окно рекомендации авторизации для неавторизованных пользователей',
-                            'Кнопка «Список обновлений» — все изменения бота в одном месте',
-                            'Полноэкранный режим с корректным отображением на устройствах с «вырезом»'
+                            'Полностью чёрная тема с жидким стеклом',
+                            'Стеклянные карточки, таб-бар и модальные окна',
+                            'Бейджи «Экзамен» и «Консультация» в расписании'
                         ]
                     },
                     {
                         title: '📅 Расписание',
                         items: [
-                            'Автопоказ следующей недели по воскресеньям',
-                            'Кнопка «Показать прошедшие дни» — не теряйте прошедшие пары',
+                            '(Экз) и (конс) теперь подписываются как «Экзамен» и «Консультация»',
+                            'Стеклянные карточки дней и пар',
+                            'Кнопки управления в стиле стекла'
                         ]
                     },
                     {
                         title: '📊 Журнал',
                         items: [
-                            'Экзаменационные предметы выделены цветом и значком «!»',
-                            'Показ вашей карточки по клику на аватар'
+                            'Стеклянные карточки студентов',
+                            'Экзаменационные предметы выделены цветом'
                         ]
-                    },
+                    }
                 ]
             }
         ];
@@ -1806,7 +1808,7 @@ body {
                 content = content.replace(/^\d+\s*подгруппа/i, '').replace(/\((\d+)\s*подгруппа\)/i, '').trim();
             }
 
-            var typeMatch = content.match(/\((ЛЕКЦИЯ|ЛАБОРАТОРНАЯ|ПРАКТИКА|Лек|ЛР|ПР)\)/i);
+            var typeMatch = content.match(/\((ЛЕКЦИЯ|ЛАБОРАТОРНАЯ|ПРАКТИКА|КОНСУЛЬТАЦИЯ|ЭКЗАМЕН|Лек|ЛР|ПР|Экз|Конс)\)/i);
             if (typeMatch) {
                 lessonType = TYPE_MAP[typeMatch[1]] || typeMatch[1].toLowerCase();
                 content = content.replace(typeMatch[0], '').trim();
@@ -1814,6 +1816,8 @@ body {
                 if (content.indexOf('ЛЕКЦИЯ') !== -1) { lessonType = 'лекция'; content = content.replace('ЛЕКЦИЯ', '').trim(); }
                 else if (content.indexOf('ЛАБОРАТОРНАЯ') !== -1) { lessonType = 'лабораторная'; content = content.replace('ЛАБОРАТОРНАЯ', '').trim(); }
                 else if (content.indexOf('ПРАКТИКА') !== -1) { lessonType = 'практика'; content = content.replace('ПРАКТИКА', '').trim(); }
+                else if (content.indexOf('ЭКЗАМЕН') !== -1) { lessonType = 'экзамен'; content = content.replace('ЭКЗАМЕН', '').trim(); }
+                else if (content.indexOf('КОНСУЛЬТАЦИЯ') !== -1) { lessonType = 'консультация'; content = content.replace('КОНСУЛЬТАЦИЯ', '').trim(); }
             }
 
             var textRooms = extractRooms(content);
@@ -2145,7 +2149,12 @@ body {
                             '<span class="lesson-time">' + pairNum + '</span>' +
                             '<div class="lesson-info">';
                         pairLessons.forEach(function(lesson) {
-                            var typeClass = lesson.type === 'лекция' ? 'lecture' : lesson.type === 'лабораторная' ? 'lab' : lesson.type === 'практика' ? 'practice' : '';
+                            var typeClass = lesson.type === 'лекция' ? 'lecture'
+                                : lesson.type === 'лабораторная' ? 'lab'
+                                : lesson.type === 'практика' ? 'practice'
+                                : lesson.type === 'экзамен' ? 'exam'
+                                : lesson.type === 'консультация' ? 'consultation'
+                                : '';
                             var typeLabel = lesson.type ? lesson.type.charAt(0).toUpperCase() + lesson.type.slice(1) : '';
 
                             var teachersHtml = '';
