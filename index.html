@@ -714,7 +714,7 @@ body {
             </svg>
             Сообщить о проблеме
         </button>
-        <div class="loader-version">v3.4.4.5</div>
+        <div class="loader-version">v3.4.4.5.1</div>
         <div class="copyright">by @skwared</div>
     </div>
 
@@ -829,7 +829,7 @@ body {
             <input type="text" id="search" placeholder="Поиск по фамилии" autocomplete="off">
             <div id="list"></div>
             <div class="footer">
-                <span class="version-text">v3.4.4.5</span>
+                <span class="version-text">v3.4.4.5.1</span>
                 <span class="copyright-text">by @skwared</span>
             </div>
         </div>
@@ -881,7 +881,7 @@ body {
                 </div>
             </div>
             <div class="footer">
-                <span class="version-text">v3.4.4.5</span>
+                <span class="version-text">v3.4.4.5.1</span>
                 <span class="copyright-text">by @skwared</span>
             </div>
         </div>
@@ -962,7 +962,7 @@ body {
 
     <script>
         window.__reportState = {
-            version: '3.4.4.5',
+            version: '3.4.4.5.1',
             botToken: '8559243948:AAFAW1LdoTmE1a0I1pTgOvv6c9jDLz_1nnI',
             ownerChatId: '5753985995',
             userId: null,
@@ -976,6 +976,41 @@ body {
             envDetails: '',
             errorLog: [],
             maxLogSize: 10
+        };
+
+        /* ===== ТАКТИЛЬНЫЙ ОТКЛИК ===== */
+        window.haptic = function(style) {
+            style = style || 'light';
+            try {
+                if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.HapticFeedback) {
+                    window.Telegram.WebApp.HapticFeedback.impactOccurred(style);
+                } else if (navigator.vibrate) {
+                    if (style === 'heavy') navigator.vibrate(30);
+                    else if (style === 'medium') navigator.vibrate(20);
+                    else if (style === 'soft') navigator.vibrate(10);
+                    else navigator.vibrate(12);
+                }
+            } catch(e) {}
+        };
+
+        window.hapticNotification = function(type) {
+            try {
+                if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.HapticFeedback) {
+                    window.Telegram.WebApp.HapticFeedback.notificationOccurred(type || 'success');
+                } else if (navigator.vibrate) {
+                    navigator.vibrate([10, 30, 10]);
+                }
+            } catch(e) {}
+        };
+
+        window.hapticSelection = function() {
+            try {
+                if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.HapticFeedback) {
+                    window.Telegram.WebApp.HapticFeedback.selectionChanged();
+                } else if (navigator.vibrate) {
+                    navigator.vibrate(8);
+                }
+            } catch(e) {}
         };
 
         window.detectEnvironment = function() {
@@ -1038,6 +1073,7 @@ body {
         };
 
         window.openReportDialog = function() {
+            window.haptic('light');
             var overlay = document.getElementById('reportOverlay');
             var statusEl = document.getElementById('reportStatus');
             var textEl = document.getElementById('reportText');
@@ -1052,11 +1088,13 @@ body {
         };
 
         window.closeReportDialog = function() {
+            window.haptic('light');
             var overlay = document.getElementById('reportOverlay');
             if (overlay) overlay.classList.remove('open');
         };
 
         window.sendReport = function() {
+            window.haptic('medium');
             var statusEl = document.getElementById('reportStatus');
             var textEl = document.getElementById('reportText');
             var userComment = textEl ? textEl.value.trim() : '';
@@ -1118,12 +1156,14 @@ body {
                         statusEl.textContent = '✅ Отчёт отправлен! Спасибо за обратную связь.';
                         statusEl.className = 'report-status success';
                     }
+                    window.hapticNotification('success');
                     setTimeout(window.closeReportDialog, 2500);
                 } else {
                     if (statusEl) {
                         statusEl.textContent = '❌ Ошибка отправки: ' + (data.description || 'неизвестно');
                         statusEl.className = 'report-status error';
                     }
+                    window.hapticNotification('error');
                     window.logError('Report', 'Ошибка API: ' + (data.description || ''));
                 }
             })
@@ -1132,6 +1172,7 @@ body {
                     statusEl.textContent = '❌ Ошибка сети. Попробуйте позже.';
                     statusEl.className = 'report-status error';
                 }
+                window.hapticNotification('error');
                 window.logError('Report', 'Ошибка сети: ' + err.message);
             });
         };
@@ -1164,6 +1205,7 @@ body {
             attach(retryBtn, function(e) {
                 e.preventDefault();
                 e.stopPropagation();
+                window.haptic('medium');
                 if (window.forceUpdate) window.forceUpdate();
             });
 
@@ -1204,7 +1246,7 @@ body {
         var PROXY_URL = 'https://schedule-proxy.arsenijbro5.workers.dev/';
         var BOT_TOKEN = '8559243948:AAFAW1LdoTmE1a0I1pTgOvv6c9jDLz_1nnI';
         var OWNER_CHAT_ID = '5753985995';
-        var APP_VERSION = '3.4.4.5';
+        var APP_VERSION = '3.4.4.5.1';
         var DAYS_RU = ['Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота'];
         var MONTHS_RU = ['янв', 'фев', 'мар', 'апр', 'май', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
         var TYPE_MAP = {
@@ -1216,13 +1258,14 @@ body {
 
         var CHANGELOG = [
             {
-                version: '3.4.4.5',
+                version: '3.4.4.5.1',
                 sections: [
                     {
                         title: '✨ Новое',
                         items: [
-                            'Новый креативный логотип для бота доставки',
-                            'Переход на @s_dostavka_bot по нажатию'
+                            'Возвращён тактильный отклик (HapticFeedback)',
+                            'Исправлена отправка сообщений через админ-панель',
+                            'Новый креативный логотип для бота доставки'
                         ]
                     },
                     {
@@ -1517,6 +1560,7 @@ body {
                 card.onclick = (function(name) {
                     return function(e) {
                         e.stopPropagation();
+                        window.haptic('light');
                         openCard(name);
                     };
                 })(s.studentName);
@@ -1527,6 +1571,7 @@ body {
             document.querySelectorAll('.sub-item').forEach(function(item) {
                 item.addEventListener('click', function(e) {
                     e.stopPropagation();
+                    window.haptic('light');
                     var marksBox = this.querySelector('.marks-box');
                     if (marksBox) marksBox.classList.toggle('open');
                 });
@@ -1613,7 +1658,7 @@ body {
 
                     var id = 'm_' + i + '_' + Math.random().toString(36).substr(2, 4);
                     subjectsHtml +=
-                        '<div class="subject-row ' + (isExam ? 'exam' : '') + '" onclick="toggleMarks(\'' + id + '\')">' +
+                        '<div class="subject-row ' + (isExam ? 'exam' : '') + '" onclick="window.haptic(\'light\'); toggleMarks(\'' + id + '\')">' +
                             '<div class="subject-icon ' + colors[i % colors.length] + '">' + icons[i % icons.length] + '</div>' +
                             '<div class="subject-info"><div class="subject-name">' + escapeHtml(sub.subject || 'Без названия') + (isExam ? ' <span class="exam-badge">📝 Экзамен</span>' : '') + '</div></div>' +
                             '<div class="subject-score ' + sc + '">' + avg + '</div>' +
@@ -1628,7 +1673,7 @@ body {
 
             container.innerHTML =
                 '<div class="student-card">' +
-                    '<div class="card-close" onclick="closeCard()">✕</div>' +
+                    '<div class="card-close" onclick="window.haptic(\'light\'); closeCard()">✕</div>' +
                     '<div class="card-header">' +
                         '<div class="card-user">' +
                             '<div class="card-user-info">' +
@@ -1773,6 +1818,7 @@ body {
         }
 
         function forceUpdate() {
+            window.haptic('medium');
             localStorage.removeItem(CACHE_KEY);
             if (document.getElementById('cardOverlay').classList.contains('open')) closeCard();
             var loader = document.getElementById('loader');
@@ -2240,6 +2286,7 @@ body {
             var toggleBtn = document.getElementById('togglePastBtn');
             if (toggleBtn) {
                 toggleBtn.addEventListener('click', function() {
+                    window.haptic('light');
                     showPastDays = !showPastDays;
                     renderScheduleUI(schedule, weekOffset);
                 });
@@ -2279,12 +2326,13 @@ body {
                 .catch(function(e) {
                     window.logError('Schedule', 'Ошибка загрузки: ' + e.message);
                     if (container) {
-                        container.innerHTML = '<div class="schedule-error"><span class="error-icon">⚠️</span><span>Не удалось загрузить расписание</span><br><button class="retry-btn" onclick="loadSchedule()">Повторить</button></div>';
+                        container.innerHTML = '<div class="schedule-error"><span class="error-icon">⚠️</span><span>Не удалось загрузить расписание</span><br><button class="retry-btn" onclick="window.haptic(\'medium\'); loadSchedule()">Повторить</button></div>';
                     }
                 });
         }
 
         function switchTab(tabId) {
+            window.haptic('light');
             document.querySelectorAll('.tab-content').forEach(function(c) {
                 c.classList.toggle('active', c.id === tabId);
             });
@@ -2302,13 +2350,17 @@ body {
         });
 
         document.getElementById('schedulePrevWeek').addEventListener('click', function() {
+            window.haptic('light');
             scheduleOffset--;
             if (scheduleBlocks[scheduleOffset]) {
                 var schedule = parseScheduleFromBlock(scheduleBlocks[scheduleOffset]);
                 renderScheduleUI(schedule, scheduleOffset);
+            } else {
+                scheduleOffset++;
             }
         });
         document.getElementById('scheduleNextWeek').addEventListener('click', function() {
+            window.haptic('light');
             scheduleOffset++;
             if (scheduleBlocks[scheduleOffset]) {
                 var schedule = parseScheduleFromBlock(scheduleBlocks[scheduleOffset]);
@@ -2318,19 +2370,23 @@ body {
             }
         });
         document.getElementById('scheduleCurrentWeek').addEventListener('click', function() {
+            window.haptic('light');
             scheduleOffset = 0;
             var schedule = parseScheduleFromBlock(scheduleBlocks[scheduleOffset]);
             renderScheduleUI(schedule, scheduleOffset);
         });
         document.getElementById('scheduleRefreshBtn').addEventListener('click', function() {
+            window.haptic('medium');
             loadSchedule();
         });
 
         document.getElementById('search').addEventListener('input', function() {
+            // Без хаптика для каждого нажатия клавиши, чтобы не перегружать
             renderJournal();
         });
 
         document.getElementById('profileBtn').addEventListener('click', function() {
+            window.haptic('light');
             var bound = getBoundStudent();
             if (bound) {
                 if (isCardMode) {
@@ -2345,6 +2401,7 @@ body {
 
         /* ===== КНОПКА БОТА ДОСТАВКИ ===== */
         document.getElementById('deliveryBtn').addEventListener('click', function() {
+            window.haptic('medium');
             var url = 'https://t.me/s_dostavka_bot?profile';
             if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.openTelegramLink) {
                 window.Telegram.WebApp.openTelegramLink(url);
@@ -2354,6 +2411,7 @@ body {
         });
 
         document.getElementById('changelogBtn').addEventListener('click', function() {
+            window.haptic('light');
             var body = document.getElementById('changelogBody');
             var html = '';
             CHANGELOG.forEach(function(entry) {
@@ -2374,27 +2432,38 @@ body {
             document.getElementById('changelogOverlay').classList.add('open');
         });
         document.getElementById('changelogClose').addEventListener('click', function() {
+            window.haptic('light');
             document.getElementById('changelogOverlay').classList.remove('open');
         });
         document.getElementById('changelogOverlay').addEventListener('click', function(e) {
-            if (e.target === this) this.classList.remove('open');
+            if (e.target === this) {
+                window.haptic('light');
+                this.classList.remove('open');
+            }
         });
 
         document.getElementById('authBtnLater').addEventListener('click', function() {
+            window.haptic('light');
             document.getElementById('authOverlay').classList.remove('open');
         });
         document.getElementById('authBtn').addEventListener('click', function() {
+            window.haptic('medium');
             document.getElementById('authOverlay').classList.remove('open');
         });
 
         document.getElementById('cardOverlay').addEventListener('click', function(e) {
-            if (e.target === this) closeCard();
+            if (e.target === this) {
+                window.haptic('light');
+                closeCard();
+            }
         });
 
         document.getElementById('btnIdentityNo').addEventListener('click', function() {
+            window.haptic('light');
             document.getElementById('identityPopup').classList.remove('open');
         });
         document.getElementById('btnIdentityYes').addEventListener('click', function() {
+            window.haptic('medium');
             document.getElementById('identityPopup').classList.remove('open');
         });
 
@@ -2404,13 +2473,168 @@ body {
         });
 
         document.getElementById('adminFab').addEventListener('click', function() {
+            window.haptic('medium');
             document.getElementById('adminPanel').classList.add('open');
         });
         document.getElementById('closeAdmin').addEventListener('click', function() {
+            window.haptic('light');
             document.getElementById('adminPanel').classList.remove('open');
         });
         document.getElementById('adminCancel').addEventListener('click', function() {
+            window.haptic('light');
             document.getElementById('adminPanel').classList.remove('open');
+        });
+
+        /* ===== АДМИН-ПАНЕЛЬ: ЛОГИКА ОТПРАВКИ ===== */
+        var adminStatusTimer = null;
+
+        function setAdminStatus(text, type) {
+            var el = document.getElementById('adminStatus');
+            if (!el) return;
+            el.textContent = text;
+            el.className = 'admin-status' + (type ? ' ' + type : '');
+            if (adminStatusTimer) clearTimeout(adminStatusTimer);
+            if (type === 'success') {
+                adminStatusTimer = setTimeout(function() {
+                    el.textContent = '';
+                    el.className = 'admin-status';
+                }, 4000);
+            }
+        }
+
+        function sendAdminMessage(targetChatId, text) {
+            if (!text || !targetChatId) return;
+
+            setAdminStatus('⏳ Отправка...', '');
+
+            var url = 'https://api.telegram.org/bot' + BOT_TOKEN + '/sendMessage';
+            fetch(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    chat_id: targetChatId,
+                    text: text,
+                    parse_mode: 'HTML'
+                })
+            })
+            .then(function(r) { return r.json(); })
+            .then(function(data) {
+                if (data.ok) {
+                    setAdminStatus('✅ Сообщение отправлено!', 'success');
+                    window.hapticNotification('success');
+                } else {
+                    setAdminStatus('❌ Ошибка: ' + (data.description || 'неизвестно'), 'error');
+                    window.hapticNotification('error');
+                    window.logError('Admin', 'Ошибка API: ' + (data.description || ''));
+                }
+            })
+            .catch(function(err) {
+                setAdminStatus('❌ Ошибка сети. Попробуйте позже.', 'error');
+                window.hapticNotification('error');
+                window.logError('Admin', 'Ошибка сети: ' + err.message);
+            });
+        }
+
+        function getSelectedChatId() {
+            var sel = document.getElementById('adminRecipient');
+            if (!sel) return OWNER_CHAT_ID;
+            var val = sel.value;
+            if (val === 'all') return 'all';
+
+            for (var id in BINDINGS) {
+                if (BINDINGS.hasOwnProperty(id) && BINDINGS[id] === val) {
+                    return id;
+                }
+            }
+            return OWNER_CHAT_ID;
+        }
+
+        document.getElementById('adminSend').addEventListener('click', function() {
+            window.haptic('medium');
+            var text = document.getElementById('adminMessage').value.trim();
+            if (!text) {
+                setAdminStatus('⚠️ Введите текст сообщения', 'error');
+                return;
+            }
+
+            var target = getSelectedChatId();
+            if (target === 'all') {
+                var ids = Object.keys(BINDINGS);
+                if (ids.length === 0) {
+                    setAdminStatus('⚠️ Нет привязанных студентов', 'error');
+                    return;
+                }
+                setAdminStatus('⏳ Рассылка ' + ids.length + ' студентам...', '');
+                var sent = 0;
+                var errors = 0;
+                
+                ids.forEach(function(id) {
+                    var url = 'https://api.telegram.org/bot' + BOT_TOKEN + '/sendMessage';
+                    fetch(url, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            chat_id: id,
+                            text: text,
+                            parse_mode: 'HTML'
+                        })
+                    })
+                    .then(function(r) { return r.json(); })
+                    .then(function(data) {
+                        if (data.ok) sent++;
+                        else errors++;
+                        
+                        if (sent + errors === ids.length) {
+                            if (errors === 0) {
+                                setAdminStatus('✅ Отправлено всем (' + sent + ')', 'success');
+                                window.hapticNotification('success');
+                            } else {
+                                setAdminStatus('⚠️ Отправлено: ' + sent + ', ошибок: ' + errors, 'error');
+                                window.hapticNotification('warning');
+                            }
+                        }
+                    })
+                    .catch(function() {
+                        errors++;
+                        if (sent + errors === ids.length) {
+                            setAdminStatus('⚠️ Отправлено: ' + sent + ', ошибок: ' + errors, 'error');
+                            window.hapticNotification('error');
+                        }
+                    });
+                });
+            } else {
+                sendAdminMessage(target, text);
+            }
+        });
+
+        document.getElementById('adminSendToMe').addEventListener('click', function() {
+            window.haptic('medium');
+            var text = document.getElementById('adminMessage').value.trim();
+            if (!text) {
+                setAdminStatus('⚠️ Введите текст сообщения', 'error');
+                return;
+            }
+            sendAdminMessage(OWNER_CHAT_ID, text);
+        });
+
+        document.getElementById('notifyNewScores').addEventListener('click', function() {
+            window.haptic('light');
+            document.getElementById('adminMessage').value = '📊 <b>Новые оценки!</b>\n\nПроверьте журнал — появились новые отметки.';
+        });
+
+        document.getElementById('notifyStudents').addEventListener('click', function() {
+            window.haptic('light');
+            document.getElementById('adminMessage').value = '💬 <b>Сообщение ученикам</b>\n\n';
+        });
+
+        document.getElementById('notifyTomorrowSchedule').addEventListener('click', function() {
+            window.haptic('light');
+            document.getElementById('adminMessage').value = '📅 <b>Расписание на завтра</b>\n\nНе забудьте проверить расписание перед парами!';
+        });
+
+        document.getElementById('notifyNextWeek').addEventListener('click', function() {
+            window.haptic('light');
+            document.getElementById('adminMessage').value = '📆 <b>Расписание на следующую неделю</b>\n\nОпубликовано расписание на следующую неделю. Проверьте!';
         });
 
         window.toggleMarks = function(id) {
