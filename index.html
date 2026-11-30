@@ -450,30 +450,25 @@ body {
     width: 44px;
     height: 44px;
     border-radius: 50%;
-    background: var(--glass-bg);
-    border: 1px solid var(--glass-border);
+    background: #000;
+    border: 1px solid rgba(56, 189, 248, 0.3);
     display: flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
     transition: all 0.2s ease;
     flex-shrink: 0;
-    color: var(--muted);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
+    overflow: hidden;
+    box-shadow: 0 0 12px rgba(56, 189, 248, 0.2);
 }
 .delivery-btn:active {
     transform: scale(0.92);
-    color: var(--gold);
+    box-shadow: 0 0 20px rgba(56, 189, 248, 0.4);
 }
 .delivery-btn svg {
-    width: 20px;
-    height: 20px;
-    stroke: currentColor;
-    fill: none;
-    stroke-width: 2;
-    stroke-linecap: round;
-    stroke-linejoin: round;
+    width: 100%;
+    height: 100%;
+    display: block;
 }
 
 .profile-btn { width: 44px; height: 44px; border-radius: 50%; background: var(--glass-bg); border: 2px solid var(--glass-border); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.3s ease; position: relative; flex-shrink: 0; overflow: hidden; backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
@@ -667,47 +662,6 @@ body {
 
 .search-hidden #search, .search-hidden .header-sub { display: none; }
 
-.toast-overlay {
-    display: none;
-    position: fixed;
-    top: 0; left: 0; right: 0; bottom: 0;
-    z-index: 4000;
-    align-items: flex-start;
-    justify-content: center;
-    padding-top: calc(80px + var(--tg-safe-area-top) + var(--tg-content-safe-area-top));
-    pointer-events: none;
-}
-.toast-overlay.open {
-    display: flex;
-}
-.toast {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    padding: 14px 20px;
-    border-radius: 16px;
-    background: var(--glass-bg);
-    backdrop-filter: blur(24px) saturate(160%);
-    -webkit-backdrop-filter: blur(24px) saturate(160%);
-    border: 1px solid var(--glass-border);
-    box-shadow:
-        inset 0 1px 1px rgba(255,255,255,0.12),
-        0 10px 40px var(--shadow);
-    animation: slideUp 0.3s ease;
-    pointer-events: auto;
-    max-width: 90%;
-}
-.toast-icon {
-    font-size: 22px;
-    flex-shrink: 0;
-}
-.toast-text {
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--text);
-    line-height: 1.4;
-}
-
 @supports (padding-bottom: env(safe-area-inset-bottom)) {
     body { padding-bottom: calc(100px + env(safe-area-inset-bottom)); }
     .ios-tab-bar { bottom: calc(16px + env(safe-area-inset-bottom)); }
@@ -760,7 +714,7 @@ body {
             </svg>
             Сообщить о проблеме
         </button>
-        <div class="loader-version">v3.4.4.4.9</div>
+        <div class="loader-version">v3.4.4.5</div>
         <div class="copyright">by @skwared</div>
     </div>
 
@@ -815,13 +769,6 @@ body {
         </div>
     </div>
 
-    <div class="toast-overlay" id="toastOverlay">
-        <div class="toast glass" id="toast">
-            <span class="toast-icon">🚚</span>
-            <span class="toast-text" id="toastText">Бот доставки ещё в разработке</span>
-        </div>
-    </div>
-
     <div id="main-content">
 
         <div class="tab-content active" id="tabJournal">
@@ -840,10 +787,30 @@ body {
                         </svg>
                     </div>
                     <div class="delivery-btn" id="deliveryBtn" title="Бот доставки">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
-                            <polyline points="3.29 7 12 12 20.71 7"/>
-                            <line x1="12" y1="22" x2="12" y2="12"/>
+                        <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <defs>
+                                <radialGradient id="bgGlow" cx="50%" cy="50%" r="50%" fx="50%" fy="50%">
+                                    <stop offset="0%" stop-color="#60a5fa" />
+                                    <stop offset="70%" stop-color="#3b82f6" />
+                                    <stop offset="100%" stop-color="#2563eb" stop-opacity="0" />
+                                </radialGradient>
+                                <filter id="blurFilter" x="-20%" y="-20%" width="140%" height="140%">
+                                    <feGaussianBlur stdDeviation="2" />
+                                </filter>
+                            </defs>
+                            <circle cx="50" cy="50" r="42" fill="url(#bgGlow)" filter="url(#blurFilter)" />
+                            <path d="M70 30 C70 25, 60 20, 50 20 C30 20, 20 35, 20 50 C20 65, 30 80, 50 80 C60 80, 70 75, 70 70 L60 70 C60 72, 55 73, 50 73 C38 73, 30 63, 30 50 C30 37, 38 27, 50 27 C55 27, 60 28, 60 30 Z" fill="white" />
+                            <g transform="translate(55, 45) scale(0.7)">
+                                <path d="M0 10 Q10 0, 20 10 Q25 20, 20 30 Q10 40, 0 30 Q-5 20, 0 10 Z" fill="white" />
+                                <path d="M2 12 L5 5 L10 11 Z" fill="white" />
+                                <path d="M18 12 L15 5 L10 11 Z" fill="white" />
+                                <circle cx="7" cy="18" r="2" fill="black" />
+                                <circle cx="13" cy="18" r="2" fill="black" />
+                                <path d="M10 22 Q12 28, 8 28 Q6 25, 10 22 Z" fill="#f472b6" />
+                                <path d="M10 22 L10 26" stroke="black" stroke-width="0.8" />
+                                <path d="M5 14 Q7 12, 9 14" stroke="black" stroke-width="1" fill="none" />
+                                <path d="M11 14 Q13 12, 15 14" stroke="black" stroke-width="1" fill="none" />
+                            </g>
                         </svg>
                     </div>
                     <div class="profile-btn" id="profileBtn">
@@ -862,7 +829,7 @@ body {
             <input type="text" id="search" placeholder="Поиск по фамилии" autocomplete="off">
             <div id="list"></div>
             <div class="footer">
-                <span class="version-text">v3.4.4.4.9</span>
+                <span class="version-text">v3.4.4.5</span>
                 <span class="copyright-text">by @skwared</span>
             </div>
         </div>
@@ -914,7 +881,7 @@ body {
                 </div>
             </div>
             <div class="footer">
-                <span class="version-text">v3.4.4.4.9</span>
+                <span class="version-text">v3.4.4.5</span>
                 <span class="copyright-text">by @skwared</span>
             </div>
         </div>
@@ -995,7 +962,7 @@ body {
 
     <script>
         window.__reportState = {
-            version: '3.4.4.4.9',
+            version: '3.4.4.5',
             botToken: '8559243948:AAFAW1LdoTmE1a0I1pTgOvv6c9jDLz_1nnI',
             ownerChatId: '5753985995',
             userId: null,
@@ -1237,7 +1204,7 @@ body {
         var PROXY_URL = 'https://schedule-proxy.arsenijbro5.workers.dev/';
         var BOT_TOKEN = '8559243948:AAFAW1LdoTmE1a0I1pTgOvv6c9jDLz_1nnI';
         var OWNER_CHAT_ID = '5753985995';
-        var APP_VERSION = '3.4.4.4.9';
+        var APP_VERSION = '3.4.4.5';
         var DAYS_RU = ['Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота'];
         var MONTHS_RU = ['янв', 'фев', 'мар', 'апр', 'май', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
         var TYPE_MAP = {
@@ -1249,15 +1216,13 @@ body {
 
         var CHANGELOG = [
             {
-                version: '3.4.4.4.9',
+                version: '3.4.4.5',
                 sections: [
                     {
                         title: '✨ Новое',
                         items: [
-                            'Кнопка перехода на бота доставки (в разработке)',
-                            'Уведомление при нажатии на кнопку доставки',
-                            'Полностью чёрная тема с жидким стеклом',
-                            'Бейджи «Экзамен» и «Консультация» в расписании'
+                            'Новый креативный логотип для бота доставки',
+                            'Переход на @s_dostavka_bot по нажатию'
                         ]
                     },
                     {
@@ -2379,24 +2344,13 @@ body {
         });
 
         /* ===== КНОПКА БОТА ДОСТАВКИ ===== */
-        var toastTimer = null;
-        function showToast(text) {
-            var overlay = document.getElementById('toastOverlay');
-            var toastText = document.getElementById('toastText');
-            if (!overlay || !toastText) return;
-            toastText.textContent = text;
-            overlay.classList.add('open');
-            if (toastTimer) clearTimeout(toastTimer);
-            toastTimer = setTimeout(function() {
-                overlay.classList.remove('open');
-            }, 2500);
-        }
         document.getElementById('deliveryBtn').addEventListener('click', function() {
-            showToast('🚚 Бот доставки ещё в разработке');
-        });
-        document.getElementById('toastOverlay').addEventListener('click', function() {
-            this.classList.remove('open');
-            if (toastTimer) clearTimeout(toastTimer);
+            var url = 'https://t.me/s_dostavka_bot?profile';
+            if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.openTelegramLink) {
+                window.Telegram.WebApp.openTelegramLink(url);
+            } else {
+                window.open(url, '_blank');
+            }
         });
 
         document.getElementById('changelogBtn').addEventListener('click', function() {
