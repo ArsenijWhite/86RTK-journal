@@ -275,8 +275,8 @@ body {
     bottom: calc(16px + var(--tg-safe-area-bottom));
     left: 50%;
     transform: translateX(-50%);
-    width: 85%;
-    max-width: 320px;
+    width: 90%;
+    max-width: 360px;
     z-index: 1000;
     display: flex;
     background: var(--glass-bg);
@@ -303,7 +303,7 @@ body {
 
 .ios-tab-btn {
     flex: 1;
-    padding: 8px 0;
+    padding: 8px 2px;
     border: none;
     background: transparent;
     color: var(--tab-inactive);
@@ -338,7 +338,7 @@ body {
     top: 4px;
     bottom: 4px;
     left: 4px;
-    width: calc(50% - 4px);
+    width: calc((100% - 8px) / 3);
     background: var(--accent-soft);
     border: 1px solid var(--glass-border);
     box-shadow: inset 0 1px 1px rgba(255,255,255,0.15), 0 2px 10px var(--shadow);
@@ -346,7 +346,157 @@ body {
     z-index: 0;
     transition: transform 0.5s cubic-bezier(0.25, 1.5, 0.5, 1);
 }
-.ios-tab-indicator.schedule { transform: translateX(100%); }
+.ios-tab-indicator.semesters { transform: translateX(100%); }
+.ios-tab-indicator.schedule { transform: translateX(200%); }
+
+/* ===== ВКЛАДКА СЕМЕСТРОВ ===== */
+.semesters-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    gap: 8px;
+}
+.semesters-header h2 {
+    font-size: 20px;
+    font-weight: 700;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.semesters-logo-badge {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, rgba(56, 189, 248, 0.25), rgba(139, 92, 246, 0.25));
+    border: 1px solid rgba(56, 189, 248, 0.3);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    box-shadow: 0 0 20px rgba(56, 189, 248, 0.15);
+}
+.semesters-sub {
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 14px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+.semester-student-card {
+    background: var(--glass-bg);
+    backdrop-filter: blur(24px) saturate(160%) brightness(1.03);
+    -webkit-backdrop-filter: blur(24px) saturate(160%) brightness(1.03);
+    border-radius: 18px;
+    padding: 14px;
+    margin-bottom: 10px;
+    border: 1px solid var(--glass-border);
+    box-shadow: inset 0 1px 1px rgba(255,255,255,0.10), inset 0 -1px 1px rgba(0,0,0,0.20), 0 10px 30px var(--shadow);
+    position: relative;
+    overflow: hidden;
+}
+.semester-student-card::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0; height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.25), transparent);
+    pointer-events: none;
+}
+.semester-student-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    cursor: pointer;
+}
+.semester-student-name {
+    font-size: 15px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+.semester-summary-pills {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
+}
+.sem-chip {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 3px 7px;
+    border-radius: 7px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.07);
+    color: var(--text);
+    white-space: nowrap;
+}
+.sem-chip span {
+    color: var(--muted);
+    font-weight: 600;
+    margin-right: 2px;
+}
+.semester-subjects-box {
+    display: none;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+}
+.semester-subjects-box.open {
+    display: block;
+}
+.semester-sub-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: rgba(255,255,255,0.03);
+    margin-bottom: 6px;
+    font-size: 13px;
+}
+.semester-sub-row:last-child {
+    margin-bottom: 0;
+}
+.semester-sub-title {
+    flex: 1;
+    min-width: 0;
+    font-weight: 500;
+    color: var(--text);
+    line-height: 1.3;
+}
+.semester-sub-grades {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
+}
+.card-semesters-btn {
+    margin-top: 12px;
+    width: 100%;
+    padding: 10px 14px;
+    border-radius: 12px;
+    border: 1px solid rgba(56, 189, 248, 0.28);
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: transform 0.15s, background 0.2s;
+}
+.card-semesters-btn:active {
+    transform: scale(0.98);
+    background: rgba(56, 189, 248, 0.2);
+}
+
 
 .footer {
     text-align: center;
@@ -482,8 +632,8 @@ body {
 .profile-btn.active .mode-label { display: block; }
 .header-sub { font-size: 11px; color: var(--muted); margin-bottom: 16px; text-transform: uppercase; letter-spacing: 0.5px; }
 
-#search { width: 100%; border: 1px solid var(--glass-border); padding: 12px 16px; border-radius: 14px; background: var(--glass-bg); color: var(--text); font-size: 15px; outline: none; margin-bottom: 16px; backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
-#search:focus { border-color: var(--accent); }
+#search, #searchSemesters { width: 100%; border: 1px solid var(--glass-border); padding: 12px 16px; border-radius: 14px; background: var(--glass-bg); color: var(--text); font-size: 15px; outline: none; margin-bottom: 16px; backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+#search:focus, #searchSemesters:focus { border-color: var(--accent); }
 .card { background: var(--glass-bg); backdrop-filter: blur(26px) saturate(160%) brightness(1.03); -webkit-backdrop-filter: blur(26px) saturate(160%) brightness(1.03); border-radius: 18px; padding: 14px; margin-bottom: 10px; border: 1px solid var(--glass-border); cursor: pointer; box-shadow: inset 0 1px 1px rgba(255,255,255,0.10), inset 0 -1px 1px rgba(0,0,0,0.20), 0 10px 30px var(--shadow); overflow: hidden; position: relative; }
 .card::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 1px; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.28), transparent); pointer-events: none; z-index: 2; }
 .card:active { transform: scale(0.98); }
@@ -714,7 +864,7 @@ body {
             </svg>
             Сообщить о проблеме
         </button>
-        <div class="loader-version">v3.4.4.5.1</div>
+        <div class="loader-version">v3.4.4.5.2</div>
         <div class="copyright">by @skwared</div>
     </div>
 
@@ -829,7 +979,23 @@ body {
             <input type="text" id="search" placeholder="Поиск по фамилии" autocomplete="off">
             <div id="list"></div>
             <div class="footer">
-                <span class="version-text">v3.4.4.5.1</span>
+                <span class="version-text">v3.4.4.5.2</span>
+                <span class="copyright-text">by @skwared</span>
+            </div>
+        </div>
+
+        <div class="tab-content" id="tabSemesters">
+            <div class="semesters-header">
+                <h2>
+                    <span class="semesters-logo-badge">🎓</span>
+                    Семестры
+                </h2>
+            </div>
+            <div class="semesters-sub">1 и 2 семестр • Итоговые отметки за год</div>
+            <input type="text" id="searchSemesters" placeholder="Поиск по фамилии" autocomplete="off">
+            <div id="semestersList"></div>
+            <div class="footer">
+                <span class="version-text">v3.4.4.5.2</span>
                 <span class="copyright-text">by @skwared</span>
             </div>
         </div>
@@ -881,7 +1047,7 @@ body {
                 </div>
             </div>
             <div class="footer">
-                <span class="version-text">v3.4.4.5.1</span>
+                <span class="version-text">v3.4.4.5.2</span>
                 <span class="copyright-text">by @skwared</span>
             </div>
         </div>
@@ -954,6 +1120,10 @@ body {
             <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><line x1="8" y1="7" x2="16" y2="7"/><line x1="8" y1="11" x2="14" y2="11"/><line x1="8" y1="15" x2="12" y2="15"/></svg>
             <span>Журнал</span>
         </button>
+        <button class="ios-tab-btn" data-tab="tabSemesters">
+            <svg viewBox="0 0 24 24"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+            <span>Семестры</span>
+        </button>
         <button class="ios-tab-btn" data-tab="tabSchedule">
             <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="M8 14h.01"/><path d="M12 14h.01"/><path d="M16 14h.01"/><path d="M8 18h.01"/><path d="M12 18h.01"/><path d="M16 18h.01"/></svg>
             <span>Расписание</span>
@@ -962,7 +1132,7 @@ body {
 
     <script>
         window.__reportState = {
-            version: '3.4.4.5.1',
+            version: '3.4.4.5.2',
             botToken: '8559243948:AAFAW1LdoTmE1a0I1pTgOvv6c9jDLz_1nnI',
             ownerChatId: '5753985995',
             userId: null,
@@ -1246,7 +1416,7 @@ body {
         var PROXY_URL = 'https://schedule-proxy.arsenijbro5.workers.dev/';
         var BOT_TOKEN = '8559243948:AAFAW1LdoTmE1a0I1pTgOvv6c9jDLz_1nnI';
         var OWNER_CHAT_ID = '5753985995';
-        var APP_VERSION = '3.4.4.5.1';
+        var APP_VERSION = '3.4.4.5.2';
         var DAYS_RU = ['Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота'];
         var MONTHS_RU = ['янв', 'фев', 'мар', 'апр', 'май', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
         var TYPE_MAP = {
@@ -1258,14 +1428,15 @@ body {
 
         var CHANGELOG = [
             {
-                version: '3.4.4.5.1',
+                version: '3.4.4.5.2',
                 sections: [
                     {
                         title: '✨ Новое',
                         items: [
                             'Возвращён тактильный отклик (HapticFeedback)',
                             'Исправлена отправка сообщений через админ-панель',
-                            'Новый креативный логотип для бота доставки'
+                            'Новый креативный логотип для бота доставки',
+                            'Возвращена вкладка семестры и была обновлена под нынешнее оформление'
                         ]
                     },
                     {
@@ -1300,7 +1471,131 @@ body {
         var tg = null;
         var showPastDays = false;
 
-        var CACHE_KEY = 'journal_86rtk_v32';
+        var CACHE_KEY = 'journal_86rtk_v34_semesters';
+        function formatScoreValue(val) {
+            if (val === null || val === undefined || val === '' || val === '—') return '—';
+            var num = parseFloat(String(val).replace(',', '.'));
+            if (isNaN(num)) return String(val);
+            return num.toFixed(1).replace('.', ',');
+        }
+
+        function renderSemesters(targetStudentName) {
+            var container = document.getElementById('semestersList');
+            if (!container) return;
+            container.innerHTML = '';
+
+            var searchInput = document.getElementById('searchSemesters');
+            var query = searchInput ? searchInput.value.toLowerCase().trim() : '';
+
+            if (!ALL_DATA.journal || ALL_DATA.journal.length === 0) {
+                container.innerHTML = '<div class="empty-state">Нет данных по семестрам</div>';
+                return;
+            }
+
+            var list = ALL_DATA.journal
+                .filter(function(s) {
+                    if (!s || !s.studentName) return false;
+                    if (targetStudentName) {
+                        return s.studentName === targetStudentName || s.studentName.toLowerCase().indexOf(query) !== -1;
+                    }
+                    return s.studentName.toLowerCase().indexOf(query) !== -1;
+                })
+                .sort(function(a, b) { return a.studentName.localeCompare(b.studentName); });
+
+            if (list.length === 0) {
+                container.innerHTML = '<div class="empty-state">Ничего не найдено</div>';
+                return;
+            }
+
+            list.forEach(function(s, idx) {
+                var sem1 = formatScoreValue(s.semester1);
+                var sem2 = formatScoreValue(s.semester2);
+                var yearTotal = formatScoreValue(s.yearAverage);
+                if (yearTotal === '—' && sem1 !== '—' && sem2 !== '—') {
+                    var n1 = parseFloat(sem1.replace(',', '.'));
+                    var n2 = parseFloat(sem2.replace(',', '.'));
+                    if (!isNaN(n1) && !isNaN(n2)) {
+                        yearTotal = ((n1 + n2) / 2).toFixed(1).replace('.', ',');
+                    }
+                }
+
+                var isBoundToMe = window.__reportState.userId && getBoundStudent() === s.studentName;
+                var shouldExpand = Boolean(targetStudentName && s.studentName === targetStudentName);
+                var boxId = 'sem_box_' + idx;
+
+                var subsHtml = '';
+                if (s.subjects && Array.isArray(s.subjects) && s.subjects.length > 0) {
+                    subsHtml = s.subjects.map(function(sub) {
+                        var s1Sub = formatScoreValue(sub.semester1 !== undefined ? sub.semester1 : '—');
+                        var s2Sub = formatScoreValue(sub.semester2 !== undefined ? sub.semester2 : '—');
+                        var totSub = formatScoreValue(sub.yearTotal !== undefined ? sub.yearTotal : sub.total);
+
+                        if (totSub === '—' && s1Sub !== '—' && s2Sub !== '—') {
+                            var sn1 = parseFloat(s1Sub.replace(',', '.'));
+                            var sn2 = parseFloat(s2Sub.replace(',', '.'));
+                            if (!isNaN(sn1) && !isNaN(sn2)) {
+                                totSub = ((sn1 + sn2) / 2).toFixed(1).replace('.', ',');
+                            }
+                        }
+
+                        return '<div class="semester-sub-row">' +
+                            '<div class="semester-sub-title">' + escapeHtml(sub.subject || 'Без названия') + '</div>' +
+                            '<div class="semester-sub-grades">' +
+                                '<span class="score-pill ' + getStyleForScore(s1Sub) + '" title="1 семестр">1С: ' + s1Sub + '</span>' +
+                                '<span class="score-pill ' + getStyleForScore(s2Sub) + '" title="2 семестр">2С: ' + s2Sub + '</span>' +
+                                '<span class="score-pill ' + getStyleForScore(totSub) + '" title="Итоговая за год">Год: ' + totSub + '</span>' +
+                            '</div>' +
+                        '</div>';
+                    }).join('');
+                } else {
+                    subsHtml = '<div style="font-size:11px; opacity:0.5; text-align:center; padding:8px;">Нет данных по предметам</div>';
+                }
+
+                var card = document.createElement('div');
+                card.className = 'semester-student-card';
+                if (shouldExpand) {
+                    card.style.borderColor = 'rgba(56, 189, 248, 0.45)';
+                }
+
+                card.innerHTML =
+                    '<div class="semester-student-top" data-target="' + boxId + '">' +
+                        '<div class="semester-student-name">' +
+                            escapeHtml(s.studentName) +
+                            (isBoundToMe ? '<span style="font-size:9px;background:var(--success);color:white;padding:1px 8px;border-radius:10px;">✅ Вы</span>' : '') +
+                        '</div>' +
+                        '<div class="semester-summary-pills">' +
+                            '<span class="sem-chip"><span>1С</span>' + sem1 + '</span>' +
+                            '<span class="sem-chip"><span>2С</span>' + sem2 + '</span>' +
+                            '<span class="score-pill ' + getStyleForScore(yearTotal) + '">' + yearTotal + '</span>' +
+                        '</div>' +
+                    '</div>' +
+                    '<div class="semester-subjects-box ' + (shouldExpand ? 'open' : '') + '" id="' + boxId + '">' +
+                        subsHtml +
+                    '</div>';
+
+                var topRow = card.querySelector('.semester-student-top');
+                topRow.addEventListener('click', function() {
+                    window.haptic('light');
+                    var targetBox = document.getElementById(this.getAttribute('data-target'));
+                    if (targetBox) targetBox.classList.toggle('open');
+                });
+
+                container.appendChild(card);
+            });
+        }
+
+        function openStudentSemesters(studentName) {
+            window.haptic('medium');
+            closeCard();
+            switchTab('tabSemesters');
+            var searchSem = document.getElementById('searchSemesters');
+            if (searchSem && studentName) {
+                searchSem.value = studentName;
+            }
+            renderSemesters(studentName || null);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
         var EXAM_SUBJECTS = [
             'Цифровая и микропроцессорная техника',
             'Промышленная электроника и микроэлектроника',
@@ -1692,6 +1987,10 @@ body {
                                 '<div class="stat-value">' + statusText + ' <span>• Отгулы: ' + absCount + '</span></div>' +
                             '</div>' +
                         '</div>' +
+                        '<button type="button" class="card-semesters-btn" onclick="openStudentSemesters(\'' + escapeHtml(student.studentName).replace(/'/g, "\\'") + '\')">' +
+                            '<span>🎓 Отметки по семестрам и за год</span>' +
+                            '<span>→</span>' +
+                        '</button>' +
                     '</div>' +
                     '<div class="card-body">' +
                         '<div class="card-body-title">📋 Предметы <span class="count">' + subjectsCount + '</span></div>' +
@@ -1741,6 +2040,7 @@ body {
                         isDataLoaded = true;
                         window.__reportState.dataLoaded = true;
                         renderJournal();
+                        renderSemesters();
                         updateProfileButton();
                         if (isAdmin) updateAdminRecipients();
                         hideLoader();
@@ -1784,6 +2084,7 @@ body {
                 window.__reportState.dataLoaded = true;
 
                 renderJournal();
+                renderSemesters();
                 updateProfileButton();
                 if (isAdmin) updateAdminRecipients();
 
@@ -2340,7 +2641,14 @@ body {
                 btn.classList.toggle('active', btn.getAttribute('data-tab') === tabId);
             });
             var indicator = document.getElementById('iosTabIndicator');
-            if (indicator) indicator.classList.toggle('schedule', tabId === 'tabSchedule');
+            if (indicator) {
+                indicator.classList.remove('semesters', 'schedule');
+                if (tabId === 'tabSemesters') indicator.classList.add('semesters');
+                else if (tabId === 'tabSchedule') indicator.classList.add('schedule');
+            }
+            if (tabId === 'tabSemesters') {
+                renderSemesters();
+            }
         }
 
         document.querySelectorAll('.ios-tab-btn').forEach(function(btn) {
@@ -2381,8 +2689,10 @@ body {
         });
 
         document.getElementById('search').addEventListener('input', function() {
-            // Без хаптика для каждого нажатия клавиши, чтобы не перегружать
             renderJournal();
+        });
+        document.getElementById('searchSemesters').addEventListener('input', function() {
+            renderSemesters();
         });
 
         document.getElementById('profileBtn').addEventListener('click', function() {
@@ -2644,6 +2954,7 @@ body {
         window.closeCard = closeCard;
         window.forceUpdate = forceUpdate;
         window.loadSchedule = loadSchedule;
+        window.openStudentSemesters = openStudentSemesters;
 
         function updateAdminRecipients() {
             var sel = document.getElementById('adminRecipient');
