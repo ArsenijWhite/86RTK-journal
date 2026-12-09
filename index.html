@@ -408,7 +408,7 @@ body {
 #tabHome .home-summary-label { font-size: 9px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; margin-top: 4px; }
 
 /* ===== МОДАЛЬНЫЕ ОКНА ===== */
-.report-overlay, .changelog-overlay, .auth-overlay {
+.report-overlay, .changelog-overlay {
     display: none;
     position: fixed;
     inset: 0;
@@ -419,7 +419,7 @@ body {
     padding: 20px;
     overflow-y: auto;
 }
-.report-overlay.open, .changelog-overlay.open, .auth-overlay.open { display: flex; align-items: center; justify-content: center; }
+.report-overlay.open, .changelog-overlay.open { display: flex; align-items: center; justify-content: center; }
 
 .report-panel { background: var(--glass-bg); backdrop-filter: blur(24px) saturate(160%); -webkit-backdrop-filter: blur(24px) saturate(160%); border-radius: 20px; border: 1px solid rgba(245, 158, 11, 0.3); box-shadow: 0 10px 40px var(--shadow); max-width: 420px; width: 100%; max-height: 85vh; overflow-y: auto; animation: slideUp 0.3s ease; }
 .report-header { padding: 18px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 10px; }
@@ -452,17 +452,6 @@ body {
 .changelog-list { list-style: none; margin: 0; padding: 0; }
 .changelog-list li { font-size: 12px; color: var(--muted); line-height: 1.5; padding: 3px 0 3px 14px; position: relative; }
 .changelog-list li::before { content: "•"; position: absolute; left: 2px; color: var(--accent); font-weight: 700; }
-
-.auth-panel { background: var(--glass-bg); backdrop-filter: blur(24px) saturate(160%); -webkit-backdrop-filter: blur(24px) saturate(160%); border-radius: 20px; border: 1px solid rgba(56, 189, 248, 0.4); box-shadow: 0 10px 40px var(--shadow); max-width: 400px; width: 100%; padding: 24px; text-align: center; animation: slideUp 0.3s ease; }
-.auth-panel .auth-icon { font-size: 48px; margin-bottom: 16px; display: inline-block; animation: wbAvatarPulse 2s ease-in-out infinite; }
-.auth-panel .auth-title { font-size: 20px; font-weight: 700; color: var(--text); margin-bottom: 10px; }
-.auth-panel .auth-text { font-size: 13px; color: var(--muted); line-height: 1.5; margin-bottom: 20px; }
-.auth-panel .auth-text strong { color: var(--accent); }
-.auth-panel .auth-actions { display: flex; flex-direction: column; gap: 10px; }
-.auth-panel .auth-btn { width: 100%; padding: 14px; border-radius: 12px; border: none; background: var(--accent); color: #0f172a; font-weight: 700; font-size: 15px; cursor: pointer; transition: transform 0.2s; }
-.auth-panel .auth-btn:active { transform: scale(0.96); }
-.auth-panel .auth-btn-later { width: 100%; padding: 14px; border-radius: 12px; border: 1px solid var(--glass-border); background: transparent; color: var(--muted); font-weight: 600; font-size: 14px; cursor: pointer; }
-.auth-panel .auth-btn-later:active { transform: scale(0.96); }
 
 /* ===== FAB-КНОПКИ ===== */
 .fab-update {
@@ -743,21 +732,6 @@ body {
         </div>
     </div>
 
-    <!-- ===== AUTH ===== -->
-    <div class="auth-overlay" id="authOverlay">
-        <div class="auth-panel">
-            <span class="auth-icon">🔐</span>
-            <div class="auth-title">Рекомендуем авторизоваться</div>
-            <div class="auth-text">
-                Для более стабильной работы, получения <strong>уведомлений в чате</strong> и доступа к другому функционалу, пожалуйста, авторизуйтесь в системе.
-            </div>
-            <div class="auth-actions">
-                <button class="auth-btn" id="authBtn">👤 Авторизоваться</button>
-                <button class="auth-btn-later" id="authBtnLater">Позже</button>
-            </div>
-        </div>
-    </div>
-
     <!-- ===== ЭКРАН ОБНОВЛЕНИЯ ===== -->
     <div id="refreshing">
         <div id="refreshingInner" style="display:contents;"></div>
@@ -832,6 +806,7 @@ body {
                         <span class="mini-journal-icon"></span>
                     </div>
                 </div>
+                <!-- ОБНОВЛЕННАЯ МИНИ-КАРТОЧКА С КНОПКОЙ "СМЕНИТЬ" -->
                 <div class="home-me-card" id="homeMeCard">
                     <div class="home-me-avatar" id="homeMeAvatar">?</div>
                     <div class="home-me-info">
@@ -839,6 +814,18 @@ body {
                         <div class="home-me-meta" id="homeMeMeta">Нажмите, чтобы привязать</div>
                         <div class="home-me-stats" id="homeMeStats"></div>
                     </div>
+                    <button id="changeBindingBtn" type="button" style="
+                        margin-left: auto;
+                        padding: 6px 10px;
+                        border-radius: 8px;
+                        border: 1px solid var(--glass-border);
+                        background: rgba(255,255,255,0.05);
+                        color: var(--muted);
+                        font-size: 10px;
+                        font-weight: 600;
+                        cursor: pointer;
+                        flex-shrink: 0;
+                    ">Сменить</button>
                 </div>
             </div>
 
@@ -900,7 +887,7 @@ body {
             </div>
 
             <div class="footer">
-                <span class="version-text">v3.4.5.1</span>
+                <span class="version-text">v3.4.5.1.1</span>
                 <span class="copyright-text">by @skwared</span>
             </div>
         </div>
@@ -937,7 +924,7 @@ body {
             <input type="text" id="search" placeholder="Поиск по фамилии" autocomplete="off">
             <div id="list"></div>
             <div class="footer">
-                <span class="version-text">v3.4.5.1</span>
+                <span class="version-text">v3.4.5.1.1</span>
                 <span class="copyright-text">by @skwared</span>
             </div>
         </div>
@@ -954,7 +941,7 @@ body {
             <input type="text" id="searchSemesters" placeholder="Поиск по фамилии" autocomplete="off">
             <div id="semestersList"></div>
             <div class="footer">
-                <span class="version-text">v3.4.5.1</span>
+                <span class="version-text">v3.4.5.1.1</span>
                 <span class="copyright-text">by @skwared</span>
             </div>
         </div>
@@ -1007,7 +994,7 @@ body {
                 </div>
             </div>
             <div class="footer">
-                <span class="version-text">v3.4.5.1</span>
+                <span class="version-text">v3.4.5.1.1</span>
                 <span class="copyright-text">by @skwared</span>
             </div>
         </div>
@@ -1092,7 +1079,7 @@ body {
 	    <!-- ===== МОДУЛЬ ОТЧЁТОВ ===== -->
     <script>
         window.__reportState = {
-            version: '3.4.5.1',
+            version: '3.4.5.1.1',
             botToken: '8559243948:AAFAW1LdoTmE1a0I1pTgOvv6c9jDLz_1nnI',
             ownerChatId: '5753985995',
             userId: null,
@@ -1319,7 +1306,7 @@ body {
         var PROXY_URL = 'https://schedule-proxy.arsenijbro5.workers.dev/';
         var BOT_TOKEN = '8559243948:AAFAW1LdoTmE1a0I1pTgOvv6c9jDLz_1nnI';
         var OWNER_CHAT_ID = '5753985995';
-        var APP_VERSION = '3.4.5.1';
+        var APP_VERSION = '3.4.5.1.1';
         var DAYS_RU = ['Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота'];
         var MONTHS_RU = ['янв', 'фев', 'мар', 'апр', 'май', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
         var TYPE_MAP = {
@@ -1331,18 +1318,10 @@ body {
 
         var CHANGELOG = [
             {
-                version: '3.4.5.1',
+                version: '3.4.5.1.1',
                 sections: [
-                    { title: '✨ Новое', items: ['Главное меню с плитками навигации', 'Онбординг при первом запуске', 'Экран приветствия при повторном входе', 'Кнопка доставки на главной', 'Аватарки студентов из Telegram', 'Прогноз балла прямо в предмете'] },
-                    { title: '🐛 Исправлено', items: ['Убран попап «Это вы?»', 'Убран оригинальный лоадер', 'Таб-бар расширен до 4 вкладок', 'Исправлены модальные окна и FAB-кнопки'] }
-                ]
-            },
-            {
-                version: '3.4.4.5.2',
-                sections: [
-                    { title: '✨ Новое', items: ['Возвращён тактильный отклик', 'Исправлена отправка через админ-панель', 'Новый логотип для бота доставки'] },
-                    { title: '📅 Расписание', items: ['(Экз) и (конс) подписываются как «Экзамен» и «Консультация»', 'Стеклянные карточки дней и пар'] },
-                    { title: '📊 Журнал', items: ['Стеклянные карточки студентов', 'Экзаменационные предметы выделены цветом'] }
+                    { title: '✨ Новое', items: ['Главное меню с плитками навигации', 'Онбординг при первом запуске', 'Экран приветствия при повторном входе', 'Кнопка доставки на главной', 'Аватарки студентов из Telegram', 'Прогноз балла прямо в предмете', 'Кнопка «Сменить» привязку'] },
+                    { title: '🐛 Исправлено', items: ['Приоритет BINDINGS над localStorage', 'Убрано окно авторизации', 'Уведомление только при выборе в онбординге', 'Исправлены модальные окна и FAB-кнопки'] }
                 ]
             }
         ];
@@ -1415,17 +1394,15 @@ body {
             return found || null;
         }
 
-        /* ===== АВАТАРКИ (с кэшем для мгновенного показа) ===== */
+        /* ===== АВАТАРКИ ===== */
         function renderAvatar(studentName) {
             var url = '';
             
-            // 1. Пытаемся найти в текущих загруженных данных
             var student = findStudentByName(studentName);
             if (student && student.avatar) {
                 url = String(student.avatar).trim();
             }
             
-            // 2. Если данных ещё нет (или нет аватара), берём из кэша localStorage
             if (!url) {
                 try {
                     var cachedAvatars = JSON.parse(localStorage.getItem(STORAGE_KEY_AVATARS) || '{}');
@@ -1436,13 +1413,11 @@ body {
                 } catch(e) {}
             }
             
-            // 3. Если URL найден — рендерим картинку
             if (url) {
                 var safeUrl = url.replace(/"/g, '&quot;');
                 return '<img class="avatar-img" src="' + safeUrl + '" alt="" onerror="this.style.display=\'none\';this.parentNode.innerHTML=\'' + getInitials(studentName) + '\';">';
             }
             
-            // 4. Фолбэк — инициалы
             return '<span class="avatar-fallback">' + getInitials(studentName) + '</span>';
         }
 
@@ -1478,7 +1453,6 @@ body {
 
             if (need <= 0) return { reached: true, text: 'Уже ' + next.label, cls: next.cls };
 
-            // Одна оценка
             var one = Math.ceil(need);
             if (one <= 10) {
                 return {
@@ -1489,7 +1463,6 @@ body {
                 };
             }
 
-            // Несколько оценок
             var set = [];
             var sum = a * n;
             var count = n;
@@ -1502,7 +1475,6 @@ body {
                 iterations++;
             }
 
-            // Оптимизация: пытаемся заменить 10 на меньшие оценки
             for (var i = set.length - 1; i >= 0; i--) {
                 for (var v = set[i] - 1; v >= 1; v--) {
                     var testSum = sum - set[i] + v;
@@ -1619,7 +1591,13 @@ body {
             var bound = getBoundStudent();
             var selfStudent = getSelfStudent();
             var selfDisplay = getSelfDisplayName();
-            var student = bound ? findStudentByName(bound) : (selfStudent ? findStudentByName(selfStudent) : null);
+            
+            var student = null;
+            if (bound) {
+                student = findStudentByName(bound);
+            } else if (selfStudent) {
+                student = findStudentByName(selfStudent);
+            }
 
             var meAvatar = document.getElementById('homeMeAvatar');
             var meName = document.getElementById('homeMeName');
@@ -1940,7 +1918,6 @@ body {
                     var sc = 'gray';
                     if (!isNaN(num)) { if (num >= 7.5) sc = 'gold'; else if (num >= 5) sc = 'orange'; else sc = 'red'; }
                     
-                    // === ПРОГНОЗ ПРЯМО В ПРЕДМЕТЕ ===
                     var subPredictHtml = '';
                     var predict = predictNextMark(avg, sub.marks ? sub.marks.length : 0);
                     if (predict) {
@@ -1948,7 +1925,6 @@ body {
                         var pIcon = predict.reached ? '🏆' : '🎯';
                         subPredictHtml = '<div class="sub-predict ' + pCls + '">' + pIcon + ' ' + predict.text + '</div>';
                     }
-                    // ==============================
 
                     var marksHtml = '';
                     if (sub.marks && sub.marks.length) {
@@ -2635,6 +2611,10 @@ body {
             var welcome = document.getElementById('welcomeBack');
             var inner = document.getElementById('welcomeBackInner');
             var nameText = studentName || '';
+            if (nameText) {
+                var found = findStudentByName(nameText);
+                if (found) nameText = found.studentName;
+            }
 
             inner.innerHTML =
                 '<div class="wb-avatar-wrap"><div class="wb-avatar">' +
@@ -2679,16 +2659,16 @@ body {
 
                     var fullName = [user.first_name, user.last_name].filter(Boolean).join(' ').trim();
                     var boundStudent = BINDINGS[String(user.id)] || null;
-                    if (boundStudent) saveSelfStudent(boundStudent, fullName || boundStudent);
-                    else saveSelfStudent(null, fullName || (user.username ? '@' + user.username : 'Гость'));
+                    if (boundStudent) {
+                        saveSelfStudent(boundStudent, fullName || boundStudent);
+                        saveOnboarding(boundStudent);
+                    } else {
+                        saveSelfStudent(null, fullName || (user.username ? '@' + user.username : 'Гость'));
+                    }
 
                     if (isAdmin) {
                         var fab = document.getElementById('adminFab');
                         if (fab) fab.classList.add('visible');
-                    }
-
-                    if (!boundStudent && !isAdmin) {
-                        setTimeout(function() { document.getElementById('authOverlay').classList.add('open'); }, 1000);
                     }
                 }
 
@@ -2721,6 +2701,15 @@ body {
         /* ===== СТАРТ ===== */
         function boot() {
             var saved = getSavedStudent();
+            var bound = getBoundStudent();
+
+            if (bound) {
+                selectedStudent = bound;
+                document.getElementById('onboarding').classList.add('done');
+                showWelcomeBack(bound);
+                return;
+            }
+
             selectedStudent = saved;
             if (isOnboardingDone()) {
                 document.getElementById('onboarding').classList.add('done');
@@ -2746,7 +2735,35 @@ body {
                 window.haptic('light');
                 var bound = getBoundStudent() || getSelfStudent();
                 if (bound) openCard(bound);
-                else document.getElementById('authOverlay').classList.add('open');
+            };
+        }
+
+        var changeBtn = document.getElementById('changeBindingBtn');
+        if (changeBtn) {
+            changeBtn.onclick = function(e) {
+                e.stopPropagation();
+                window.haptic('medium');
+                try {
+                    localStorage.removeItem(STORAGE_KEY_DONE);
+                    localStorage.removeItem(STORAGE_KEY_STUDENT);
+                    localStorage.removeItem(STORAGE_KEY_SELF);
+                    localStorage.removeItem(STORAGE_KEY_SELF_NAME);
+                } catch(e) {}
+
+                var onb = document.getElementById('onboarding');
+                onb.classList.remove('done');
+                document.getElementById('stageLogo').style.display = '';
+                document.getElementById('stageLogo').classList.remove('leave');
+                document.getElementById('stageMeet').style.display = '';
+                document.getElementById('stageMeet').classList.remove('active');
+                document.getElementById('stageFinal').classList.remove('active');
+
+                selectedStudent = null;
+                document.getElementById('confirmMeetBtn').disabled = true;
+
+                document.getElementById('main-content').classList.remove('visible');
+                setupOnboarding();
+                renderMeetList('');
             };
         }
 
@@ -2789,7 +2806,6 @@ body {
             window.haptic('light');
             var bound = getBoundStudent();
             if (bound) { if (isCardMode) closeCard(); else openCard(bound); }
-            else document.getElementById('authOverlay').classList.add('open');
         });
 
         document.getElementById('changelogBtn').addEventListener('click', function() {
@@ -2810,9 +2826,6 @@ body {
         });
         document.getElementById('changelogClose').addEventListener('click', function() { window.haptic('light'); document.getElementById('changelogOverlay').classList.remove('open'); });
         document.getElementById('changelogOverlay').addEventListener('click', function(e) { if (e.target === this) { window.haptic('light'); this.classList.remove('open'); } });
-
-        document.getElementById('authBtnLater').addEventListener('click', function() { window.haptic('light'); document.getElementById('authOverlay').classList.remove('open'); });
-        document.getElementById('authBtn').addEventListener('click', function() { window.haptic('medium'); document.getElementById('authOverlay').classList.remove('open'); });
 
         document.getElementById('cardOverlay').addEventListener('click', function(e) { if (e.target === this) { window.haptic('light'); closeCard(); } });
 
