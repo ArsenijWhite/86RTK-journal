@@ -1843,7 +1843,6 @@ body {
                 card.className = 'semester-student-card';
                 if (shouldExpand) card.style.borderColor = 'rgba(56, 189, 248, 0.45)';
                 card.innerHTML =
-                    '<canvas class="frost-canvas"></canvas>' +
                     '<div class="semester-student-top" data-target="' + boxId + '">' +
                         '<div class="semester-student-name">' + escapeHtml(s.studentName) +
                             (isBoundToMe ? '<span style="font-size:9px;background:var(--success);color:white;padding:1px 8px;border-radius:10px;">✅ Вы</span>' : '') +
@@ -1943,7 +1942,6 @@ body {
                 var identityBadge = isBoundToMe ? '<span style="font-size:9px;background:var(--success);color:white;padding:1px 8px;border-radius:10px;margin-left:6px;">✅ Вы</span>' : '';
 
                 card.innerHTML =
-                    '<canvas class="frost-canvas"></canvas>' +
                     '<div class="student-header">' +
                         '<span class="student-name">' + escapeHtml(s.studentName) + ' ' + (tIdx !== -1 ? crowns[tIdx] : '') +
                             '<span class="abs-badge">⏳ ' + absCount + '</span>' + identityBadge +
@@ -2072,7 +2070,6 @@ body {
 
             container.innerHTML =
                 '<div class="student-card">' +
-                    '<canvas class="frost-canvas"></canvas>' +
                     '<div class="card-close" onclick="window.haptic(\'light\'); closeCard()">✕</div>' +
                     '<div class="card-header">' +
                         '<div class="card-user">' +
@@ -3066,7 +3063,7 @@ body {
             }
         }
 		
-		function renderTabBarFrost() {
+function renderTabBarFrost() {
     var canvas = document.querySelector('#tabBar .frost-canvas');
     if (!canvas) return;
     var rect = canvas.parentElement.getBoundingClientRect();
@@ -3076,8 +3073,8 @@ body {
     var ctx = canvas.getContext('2d');
     ctx.scale(dpr, dpr);
     ctx.clearRect(0, 0, rect.width, rect.height);
-    
-    // Рисуем иней по краям таб-бара (слева и справа)
+
+    // Рисуем иней по краям таб-бара
     drawCornerFrost(ctx, 0, 0, 0.1, Math.PI / 2.5, 4, 10, 3, 0.4);
     drawCornerFrost(ctx, rect.width, rect.height, Math.PI + 0.1, Math.PI / 2.5, 4, 10, 3, 0.4);
 }
@@ -3353,7 +3350,6 @@ document.getElementById('scheduleRefreshBtn').addEventListener('click', function
     updateTabLayout();
     lastTime = performance.now();
     requestAnimationFrame(animateTab);
-    window.renderAllFrost();
     renderTabBarFrost(); // <--- ДОБАВИТЬ ЭТО
 }, 100);
         });
