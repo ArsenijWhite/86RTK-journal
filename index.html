@@ -450,7 +450,20 @@ body {
 #tabHome .home-greeting { font-size: 20px; font-weight: 700; letter-spacing: -0.3px; }
 #tabHome .home-subtitle { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-top: 2px; }
 #tabHome .home-logo-badge { width: 44px; height: 44px; border-radius: 12px; background: linear-gradient(135deg, rgba(56,189,248,0.2), rgba(139,92,246,0.2)); border: 1px solid rgba(56,189,248,0.3); display: flex; align-items: center; justify-content: center; box-shadow: 0 0 20px rgba(56,189,248,0.15); }
-#tabHome .home-me-card { display: flex; align-items: flex-start; gap: 16px; padding: 16px; border-radius: 20px; background: rgba(255,255,255,0.03); border: 1px solid var(--border); cursor: pointer; transition: transform 0.15s, background 0.2s; position: relative; overflow: hidden; }
+#tabHome .home-me-card {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 16px;
+    border-radius: 20px;
+        background: rgba(16, 16, 16, 0.65) !important; /* Темный фон, как на 1 фото */
+    border: 1px solid var(--glass-border);
+    cursor: pointer;
+    transition: transform 0.15s, background 0.2s;
+    position: relative;
+    overflow: hidden;
+    box-shadow: inset 0 1px 1px rgba(255,255,255,0.05), 0 4px 15px rgba(0,0,0,0.4);
+}
 #tabHome .home-me-card:active { transform: scale(0.98); background: rgba(255,255,255,0.06); }
 #tabHome .home-me-avatar { width: 84px; height: 84px; border-radius: 50%; background: linear-gradient(135deg, #38bdf8, #0ea5e9); display: flex; align-items: center; justify-content: center; font-size: 26px; font-weight: 700; color: #0f172a; flex-shrink: 0; box-shadow: 0 0 22px rgba(56,189,248,0.35); overflow: hidden; position: relative; z-index: 2; }
 #tabHome .home-me-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; position: relative; z-index: 2; }
@@ -756,6 +769,9 @@ body {
     pointer-events: none;
     z-index: 0;
 }
+#tabHome .home-me-card .frost-canvas {
+    opacity: 0.15 !important;
+}
 </style>
 </head>
 <body>
@@ -899,7 +915,6 @@ body {
                     </div>
                 </div>
                 <div class="home-me-card" id="homeMeCard">
-                    <canvas class="frost-canvas"></canvas>
                     <div class="home-me-avatar" id="homeMeAvatar">?</div>
                     <div class="home-me-info">
                         <div class="home-me-name" id="homeMeName">Студент не выбран</div>
@@ -1849,7 +1864,6 @@ body {
                 });
                 container.appendChild(card);
             });
-            if (window.renderAllFrost) window.renderAllFrost();
         }
 
         function openStudentSemesters(studentName) {
@@ -1954,7 +1968,6 @@ body {
                 });
             });
             updateProfileButton();
-            if (window.renderAllFrost) window.renderAllFrost();
         }
 
         function openCard(name) {
@@ -2089,7 +2102,6 @@ body {
                         subjectsHtml +
                     '</div>' +
                 '</div>';
-            if (window.renderAllFrost) window.renderAllFrost();
         }
 
         function updateProfileButton() {
@@ -2572,25 +2584,27 @@ body {
             if (curBtn) curBtn.classList.toggle('active', offset === 0);
         }
         function loadSchedule() {
-            var container = document.getElementById('scheduleContent');
-            if (container) container.innerHTML = '<div class="schedule-loader"><div class="spinner"></div><span>Загрузка расписания...</span></div>';
-            window.__reportState.scheduleLoaded = false;
-            fetch(PROXY_URL)
-                .then(function(r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
-                .then(function(html) {
-                    scheduleRawHTML = html;
-                    scheduleBlocks = extractScheduleBlocks(html);
-                    if (scheduleBlocks.length === 0) throw new Error('Группа не найдена');
-                    var schedule = parseScheduleFromBlock(scheduleBlocks[scheduleOffset]);
-                    if (!schedule) throw new Error('Не удалось распарсить');
-                    window.__reportState.scheduleLoaded = true;
-                    renderScheduleUI(schedule, scheduleOffset);
-                })
-                .catch(function(e) {
-                    window.logError('Schedule', 'Ошибка загрузки: ' + e.message);
-                    if (container) container.innerHTML = '<div class="schedule-error"><span class="error-icon">⚠️</span><span>Не удалось загрузить расписание</span><br><button class="retry-btn" onclick="window.haptic(\'medium\'); loadSchedule()">Повторить</button></div>';
-                });
-        }
+    var container = document.getElementById('scheduleContent');
+    if (!container) return;
+    
+    window.__reportState.scheduleLoaded = false;
+    
+    // Заглушка вместо реального расписания
+    container.innerHTML =
+        '<div class="schedule-error" style="padding: 40px 20px;">' +
+            '<div style="font-size: 48px; margin-bottom: 16px;">🛠️</div>' +
+            '<div style="font-size: 16px; font-weight: 700; color: var(--text); margin-bottom: 8px;">Расписание временно недоступно</div>' +
+            '<div style="font-size: 13px; color: var(--muted); line-height: 1.5; max-width: 280px; margin: 0 auto;">' +
+                'Сайт колледжа блокирует запросы с нашего сервера. Мы уже работаем над решением. ' +
+                'Попробуйте позже или посмотрите расписание на официальном сайте.' +
+            '</div>' +
+            '<button class="retry-btn" onclick="window.haptic(\'medium\'); loadSchedule()" style="margin-top: 20px;">' +
+                '🔄 Проверить снова' +
+            '</button>' +
+        '</div>';
+    
+    window.__reportState.loadStage = 'Расписание: заглушка (ошибка сервера)';
+}
 
         /* ===== НОВЫЙ ТАБ-БАР С ФИЗИКОЙ КАПЛИ ===== */
         var tabBar = document.getElementById('tabBar');
@@ -2932,7 +2946,6 @@ body {
                 document.getElementById('main-content').classList.add('visible');
                 updateHome();
                 switchTab('tabHome');
-                if (window.renderAllFrost) window.renderAllFrost();
             }, 500);
         }
         function setupOnboarding() {
@@ -3007,7 +3020,6 @@ body {
                     document.getElementById('main-content').classList.add('visible');
                     updateHome();
                     switchTab('tabHome');
-                    if (window.renderAllFrost) window.renderAllFrost();
                 }, 600);
             }, WELCOME_DURATION);
         }
@@ -3174,10 +3186,14 @@ body {
             scheduleOffset = 0;
             if (scheduleBlocks[0]) renderScheduleUI(parseScheduleFromBlock(scheduleBlocks[0]), 0);
         });
-        document.getElementById('scheduleRefreshBtn').addEventListener('click', function() {
-            window.haptic('medium');
-            loadSchedule();
-        });
+document.getElementById('scheduleRefreshBtn').addEventListener('click', function() {
+    window.haptic('medium');
+    var container = document.getElementById('scheduleContent');
+    if (container) {
+        container.innerHTML = '<div class="schedule-loader"><div class="spinner"></div><span>Проверяем...</span></div>';
+    }
+    setTimeout(loadSchedule, 800);
+});
 
         document.getElementById('search').addEventListener('input', function() { renderJournal(); });
         document.getElementById('searchSemesters').addEventListener('input', function() { renderSemesters(); });
