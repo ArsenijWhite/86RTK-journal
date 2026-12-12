@@ -24,6 +24,7 @@
     --tab-inactive: rgba(255, 255, 255, 0.45);
     --report: #f59e0b;
     --admin: #8b5cf6;
+    --frost-opacity: 0.41;
     --tg-safe-area-top: 0px;
     --tg-content-safe-area-top: 0px;
     --tg-safe-area-bottom: 0px;
@@ -43,7 +44,9 @@ html, body {
     padding: 0;
     color: var(--text);
     min-height: 100vh;
-    background: #000000;
+    background: radial-gradient(circle at 50% -20%, rgba(30, 58, 138, 0.32) 0%, #000000 70%) !important;
+    background-attachment: fixed !important;
+    overflow-x: hidden;
 }
 
 body {
@@ -52,6 +55,46 @@ body {
     padding-bottom: calc(100px + var(--tg-safe-area-bottom));
 }
 
+/* ===== СНЕГОПАД (ДЛЯ ФОНА) ===== */
+#snowfall {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    overflow: hidden;
+}
+
+.snowflake {
+    position: absolute;
+    background: white;
+    border-radius: 50%;
+    top: -20px;
+    filter: blur(0.8px);
+    animation: fall linear infinite;
+    box-shadow: 0 0 4px rgba(255, 255, 255, 0.8);
+}
+
+@keyframes fall {
+    0% { transform: translateY(-10px) translateX(0) rotate(0deg); opacity: 0; }
+    10% { opacity: 0.9; }
+    90% { opacity: 0.9; }
+    100% { transform: translateY(105vh) translateX(40px) rotate(360deg); opacity: 0; }
+}
+
+/* ===== ИНЕЙ НА CANVAS ===== */
+.frost-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1;
+    opacity: var(--frost-opacity);
+    mix-blend-mode: screen;
+    filter: drop-shadow(0 0 1.5px rgba(186, 230, 253, 0.45));
+}
+
+/* ===== ОШИБКА ===== */
 #errorOverlay {
     display: none;
     position: fixed;
@@ -112,56 +155,90 @@ body {
     color: #0f172a;
 }
 
-/* ===== ТАБ-БАР ===== */
+/* ===== НОВЫЙ ТАБ-БАР (ЖИДКАЯ КАПЛЯ) ===== */
 .ios-tab-bar {
     position: fixed;
     bottom: calc(16px + var(--tg-safe-area-bottom));
-    left: 50%; transform: translateX(-50%);
-    width: 90%; max-width: 360px;
-    z-index: 1000; display: flex;
-    background: var(--glass-bg);
-    backdrop-filter: blur(22px) saturate(160%) brightness(1.04);
-    -webkit-backdrop-filter: blur(22px) saturate(160%) brightness(1.04);
-    border: 1px solid var(--glass-border);
-    box-shadow: inset 0 1px 1px rgba(255,255,255,0.10), inset 0 -1px 1px rgba(0,0,0,0.20), 0 10px 30px var(--shadow);
-    border-radius: 32px; padding: 4px;
-    overflow: hidden; transition: transform 0.3s;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 92%;
+    max-width: 380px;
+    height: 66px;
+    padding: 6px;
+    border-radius: 34px;
+    display: flex;
+    align-items: center;
+    z-index: 1000;
+    touch-action: none;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, rgba(16, 24, 38, 0.78) 100%);
+    backdrop-filter: blur(22px) saturate(160%);
+    -webkit-backdrop-filter: blur(22px) saturate(160%);
+    border: 1px solid rgba(210, 240, 255, 0.25);
+    box-shadow: 
+        0 14px 36px rgba(0, 0, 0, 0.8),
+        inset 0 1px 1px rgba(255, 255, 255, 0.3);
+    overflow: hidden;
 }
-.ios-tab-bar::before {
-    content: '';
+
+.tab-droplet {
     position: absolute;
-    top: 0; left: 0; right: 0; height: 50%;
-    background: linear-gradient(180deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0) 100%);
-    pointer-events: none; z-index: 0;
+    top: 6px;
+    left: 6px;
+    height: calc(100% - 12px);
+    border-radius: 28px;
+    z-index: 2;
+    pointer-events: none;
+    background: linear-gradient(180deg, rgba(125, 211, 252, 0.3) 0%, rgba(56, 189, 248, 0.14) 100%);
+    border: 1px solid rgba(186, 230, 253, 0.48);
+    box-shadow:
+        0 4px 18px rgba(56, 189, 248, 0.32),
+        inset 0 2px 4px rgba(255, 255, 255, 0.48),
+        inset 0 -2px 4px rgba(14, 165, 233, 0.25);
+    transform-origin: center center;
+    will-change: transform;
 }
+
 .ios-tab-btn {
-    flex: 1; padding: 8px 2px;
-    border: none; background: transparent;
-    color: var(--tab-inactive); font-size: 10px; font-weight: 600;
-    cursor: pointer; border-radius: 28px; position: relative; z-index: 1;
-    transition: color 0.3s ease;
-    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    flex: 1;
+    height: 100%;
+    border: none;
+    background: transparent;
+    color: var(--tab-inactive);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    cursor: pointer;
+    position: relative;
+    z-index: 3;
+    transition: color 0.25s ease;
 }
-.ios-tab-btn.active { color: var(--text); }
-.ios-tab-btn svg {
-    width: 20px; height: 20px; stroke: currentColor; fill: none;
-    stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
-    transition: transform 0.2s;
+
+.tab-svg {
+    width: 20px;
+    height: 20px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
-.ios-tab-btn:active svg { transform: scale(0.9); }
-.ios-tab-indicator {
-    position: absolute; top: 4px; bottom: 4px; left: 4px;
-    width: calc((100% - 8px) / 4);
-    background: var(--accent-soft);
-    border: 1px solid var(--glass-border);
-    box-shadow: inset 0 1px 1px rgba(255,255,255,0.15), 0 2px 10px var(--shadow);
-    border-radius: 28px; z-index: 0;
-    transition: transform 0.5s cubic-bezier(0.25, 1.5, 0.5, 1);
+
+.tab-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.2px;
 }
-.ios-tab-indicator.home      { transform: translateX(0); }
-.ios-tab-indicator.journal   { transform: translateX(100%); }
-.ios-tab-indicator.semesters { transform: translateX(200%); }
-.ios-tab-indicator.schedule  { transform: translateX(300%); }
+
+.ios-tab-btn.active {
+    color: var(--text);
+}
+
+.ios-tab-btn.active .tab-svg {
+    transform: translateY(-1px) scale(1.12);
+}
 
 /* ===== СЕМЕСТРЫ ===== */
 .semesters-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; gap: 8px; }
@@ -170,18 +247,18 @@ body {
 .semesters-sub { font-size: 11px; color: var(--muted); margin-bottom: 14px; text-transform: uppercase; letter-spacing: 0.5px; }
 .semester-student-card { background: var(--glass-bg); backdrop-filter: blur(24px) saturate(160%) brightness(1.03); -webkit-backdrop-filter: blur(24px) saturate(160%) brightness(1.03); border-radius: 18px; padding: 14px; margin-bottom: 10px; border: 1px solid var(--glass-border); box-shadow: inset 0 1px 1px rgba(255,255,255,0.10), inset 0 -1px 1px rgba(0,0,0,0.20), 0 10px 30px var(--shadow); position: relative; overflow: hidden; }
 .semester-student-card::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 1px; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.25), transparent); pointer-events: none; }
-.semester-student-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer; }
+.semester-student-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; cursor: pointer; position: relative; z-index: 2; }
 .semester-student-name { font-size: 15px; font-weight: 600; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .semester-summary-pills { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
 .sem-chip { font-size: 10px; font-weight: 700; padding: 3px 7px; border-radius: 7px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.07); color: var(--text); white-space: nowrap; }
 .sem-chip span { color: var(--muted); font-weight: 600; margin-right: 2px; }
-.semester-subjects-box { display: none; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); }
+.semester-subjects-box { display: none; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); position: relative; z-index: 2; }
 .semester-subjects-box.open { display: block; }
 .semester-sub-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; border-radius: 10px; background: rgba(255,255,255,0.03); margin-bottom: 6px; font-size: 13px; }
 .semester-sub-row:last-child { margin-bottom: 0; }
 .semester-sub-title { flex: 1; min-width: 0; font-weight: 500; color: var(--text); line-height: 1.3; }
 .semester-sub-grades { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
-.card-semesters-btn { margin-top: 12px; width: 100%; padding: 10px 14px; border-radius: 12px; border: 1px solid rgba(56, 189, 248, 0.28); background: var(--accent-soft); color: var(--accent); font-size: 12px; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; transition: transform 0.15s, background 0.2s; }
+.card-semesters-btn { margin-top: 12px; width: 100%; padding: 10px 14px; border-radius: 12px; border: 1px solid rgba(56, 189, 248, 0.28); background: var(--accent-soft); color: var(--accent); font-size: 12px; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; transition: transform 0.15s, background 0.2s; position: relative; z-index: 2; }
 .card-semesters-btn:active { transform: scale(0.98); background: rgba(56, 189, 248, 0.2); }
 
 .footer { text-align: center; padding: 20px 0 10px; }
@@ -274,7 +351,7 @@ body {
 .card { background: var(--glass-bg); backdrop-filter: blur(26px) saturate(160%) brightness(1.03); -webkit-backdrop-filter: blur(26px) saturate(160%) brightness(1.03); border-radius: 18px; padding: 14px; margin-bottom: 10px; border: 1px solid var(--glass-border); cursor: pointer; box-shadow: inset 0 1px 1px rgba(255,255,255,0.10), inset 0 -1px 1px rgba(0,0,0,0.20), 0 10px 30px var(--shadow); overflow: hidden; position: relative; }
 .card::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 1px; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.28), transparent); pointer-events: none; z-index: 2; }
 .card:active { transform: scale(0.98); }
-.student-header { display: flex; justify-content: space-between; align-items: center; }
+.student-header { display: flex; justify-content: space-between; align-items: center; position: relative; z-index: 2; }
 .student-name { font-size: 15px; font-weight: 600; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .abs-badge { font-size: 9px; font-weight: 600; padding: 2px 6px; border-radius: 5px; background: rgba(255,255,255,0.04); color: var(--muted); border: 1px solid rgba(255,255,255,0.05); display: inline-flex; align-items: center; gap: 3px; }
 .score-pill { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 7px; min-width: 36px; text-align: center; display: inline-block; }
@@ -283,7 +360,7 @@ body {
 .m-high { background: #10b981; color: white; }
 .m-gold { background: linear-gradient(135deg, #fbbf24, #f59e0b); color: #0f172a; }
 .m-none { background: rgba(255,255,255,0.08); color: var(--muted); }
-.subs-container { display: none; padding-top: 12px; margin-top: 12px; border-top: 1px solid var(--border); }
+.subs-container { display: none; padding-top: 12px; margin-top: 12px; border-top: 1px solid var(--border); position: relative; z-index: 2; }
 .subs-container.open { display: block; }
 .sub-item { margin-bottom: 10px; cursor: pointer; padding: 8px 10px; border-radius: 10px; transition: background 0.2s; position: relative; }
 .sub-item.exam-subject { background: rgba(244, 114, 182, 0.08); border-left: 3px solid var(--exam); }
@@ -302,17 +379,17 @@ body {
 .card-overlay .card-wrapper { max-width: 420px; width: 100%; margin: auto; animation: slideUp 0.3s ease; }
 .student-card { background: var(--glass-bg); backdrop-filter: blur(28px) saturate(160%) brightness(1.03); -webkit-backdrop-filter: blur(28px) saturate(160%) brightness(1.03); border-radius: 20px; border: 1px solid var(--glass-border); overflow: hidden; position: relative; box-shadow: inset 0 1px 1px rgba(255,255,255,0.10), 0 16px 40px var(--shadow); }
 .student-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, #38bdf8, #f472b6, #fbbf24); opacity: 0.6; }
-.card-close { position: absolute; top: 12px; right: 16px; color: var(--muted); font-size: 22px; cursor: pointer; z-index: 2; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: rgba(255,255,255,0.04); }
+.card-close { position: absolute; top: 12px; right: 16px; color: var(--muted); font-size: 22px; cursor: pointer; z-index: 3; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: rgba(255,255,255,0.04); }
 .card-close:active { transform: scale(0.92); }
 .card-header { padding: 18px 20px 18px; background: linear-gradient(135deg, rgba(56,189,248,0.06) 0%, transparent 100%); position: relative; overflow: hidden; }
-.card-user { display: flex; align-items: center; gap: 16px; position: relative; z-index: 1; }
+.card-user { display: flex; align-items: center; gap: 16px; position: relative; z-index: 2; }
 .card-user-avatar { width: 52px; height: 52px; border-radius: 50%; overflow: hidden; flex-shrink: 0; background: linear-gradient(135deg,#38bdf8,#8b5cf6); display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 800; color: #0f172a; box-shadow: 0 0 16px rgba(56,189,248,0.3); }
 .card-user-info { flex: 1; min-width: 0; }
 .card-user-name { font-size: 19px; font-weight: 700; color: var(--text); margin-bottom: 2px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .card-user-badge { font-size: 9px; font-weight: 600; padding: 2px 10px; border-radius: 20px; background: rgba(16, 185, 129, 0.15); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.2); }
 .card-user-meta { font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .card-user-meta .tag { background: rgba(255,255,255,0.06); padding: 2px 12px; border-radius: 20px; font-size: 10px; }
-.card-stats { display: flex; align-items: center; gap: 14px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); position: relative; z-index: 1; }
+.card-stats { display: flex; align-items: center; gap: 14px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); position: relative; z-index: 2; }
 .stat-circle { width: 56px; height: 56px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 19px; font-weight: 700; flex-shrink: 0; position: relative; }
 .stat-circle::before { content: ''; position: absolute; inset: -3px; border-radius: 50%; padding: 2px; background: currentColor; -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0); -webkit-mask-composite: xor; mask-composite: exclude; opacity: 0.8; }
 .stat-circle.gold { background: linear-gradient(135deg, rgba(251, 191, 36, 0.2), rgba(245, 158, 11, 0.1)); color: #fbbf24; }
@@ -324,7 +401,7 @@ body {
 .stat-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
 .stat-value { font-size: 14px; font-weight: 600; color: var(--text); }
 .stat-value span { color: var(--muted); font-weight: 400; font-size: 12px; }
-.card-body { padding: 18px 20px 20px; }
+.card-body { padding: 18px 20px 20px; position: relative; z-index: 2; }
 .card-body-title { font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
 .card-body-title .count { font-size: 10px; font-weight: 400; color: var(--muted); background: rgba(255,255,255,0.04); padding: 1px 10px; border-radius: 20px; }
 .subject-row { display: flex; align-items: center; padding: 12px 14px; border-radius: 12px; margin-bottom: 6px; background: rgba(255,255,255,0.03); cursor: pointer; width: 100%; }
@@ -373,10 +450,10 @@ body {
 #tabHome .home-greeting { font-size: 20px; font-weight: 700; letter-spacing: -0.3px; }
 #tabHome .home-subtitle { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-top: 2px; }
 #tabHome .home-logo-badge { width: 44px; height: 44px; border-radius: 12px; background: linear-gradient(135deg, rgba(56,189,248,0.2), rgba(139,92,246,0.2)); border: 1px solid rgba(56,189,248,0.3); display: flex; align-items: center; justify-content: center; box-shadow: 0 0 20px rgba(56,189,248,0.15); }
-#tabHome .home-me-card { display: flex; align-items: flex-start; gap: 16px; padding: 16px; border-radius: 20px; background: rgba(255,255,255,0.03); border: 1px solid var(--border); cursor: pointer; transition: transform 0.15s, background 0.2s; }
+#tabHome .home-me-card { display: flex; align-items: flex-start; gap: 16px; padding: 16px; border-radius: 20px; background: rgba(255,255,255,0.03); border: 1px solid var(--border); cursor: pointer; transition: transform 0.15s, background 0.2s; position: relative; overflow: hidden; }
 #tabHome .home-me-card:active { transform: scale(0.98); background: rgba(255,255,255,0.06); }
-#tabHome .home-me-avatar { width: 84px; height: 84px; border-radius: 50%; background: linear-gradient(135deg, #38bdf8, #0ea5e9); display: flex; align-items: center; justify-content: center; font-size: 26px; font-weight: 700; color: #0f172a; flex-shrink: 0; box-shadow: 0 0 22px rgba(56,189,248,0.35); overflow: hidden; }
-#tabHome .home-me-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+#tabHome .home-me-avatar { width: 84px; height: 84px; border-radius: 50%; background: linear-gradient(135deg, #38bdf8, #0ea5e9); display: flex; align-items: center; justify-content: center; font-size: 26px; font-weight: 700; color: #0f172a; flex-shrink: 0; box-shadow: 0 0 22px rgba(56,189,248,0.35); overflow: hidden; position: relative; z-index: 2; }
+#tabHome .home-me-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; position: relative; z-index: 2; }
 #tabHome .home-me-name { font-size: 17px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #tabHome .home-me-meta { font-size: 11px; color: var(--muted); }
 #tabHome .home-me-stats { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
@@ -456,7 +533,7 @@ body {
 /* ===== FAB-КНОПКИ ===== */
 .fab-update {
     position: fixed;
-    bottom: 110px;
+    bottom: calc(110px + var(--tg-safe-area-bottom));
     right: 16px;
     width: 44px;
     height: 44px;
@@ -477,7 +554,7 @@ body {
 
 .fab-report {
     position: fixed;
-    bottom: 160px;
+    bottom: calc(160px + var(--tg-safe-area-bottom));
     right: 16px;
     width: 44px;
     height: 44px;
@@ -499,7 +576,7 @@ body {
 .admin-fab {
     display: none;
     position: fixed;
-    bottom: 210px;
+    bottom: calc(210px + var(--tg-safe-area-bottom));
     right: 16px;
     width: 50px;
     height: 50px;
@@ -556,23 +633,7 @@ body {
 /* ===== ОНБОРДИНГ И ПРИВЕТСТВИЕ ===== */
 #onboarding { position: fixed; inset: 0; background: #000; z-index: 5000; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; overflow: hidden; }
 #onboarding.done { display: none; }
-#onboarding::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: 
-        radial-gradient(1.5px 1.5px at 20% 30%, rgba(255,255,255,0.7), transparent),
-        radial-gradient(1.5px 1.5px at 70% 60%, rgba(56,189,248,0.8), transparent),
-        radial-gradient(1px 1px at 40% 80%, rgba(255,255,255,0.5), transparent),
-        radial-gradient(1.5px 1.5px at 85% 20%, rgba(139,92,246,0.8), transparent),
-        radial-gradient(1px 1px at 10% 70%, rgba(255,255,255,0.6), transparent),
-        radial-gradient(1px 1px at 55% 15%, rgba(255,255,255,0.5), transparent),
-        radial-gradient(1.5px 1.5px at 90% 85%, rgba(244,114,182,0.7), transparent);
-    animation: starDrift 40s linear infinite;
-    opacity: 0.9;
-    z-index: 0;
-    pointer-events: none;
-}
+#onboarding::before { content: ""; position: absolute; inset: 0; background: radial-gradient(1.5px 1.5px at 20% 30%, rgba(255,255,255,0.7), transparent), radial-gradient(1.5px 1.5px at 70% 60%, rgba(56,189,248,0.8), transparent), radial-gradient(1px 1px at 40% 80%, rgba(255,255,255,0.5), transparent), radial-gradient(1.5px 1.5px at 85% 20%, rgba(139,92,246,0.8), transparent), radial-gradient(1px 1px at 10% 70%, rgba(255,255,255,0.6), transparent), radial-gradient(1px 1px at 55% 15%, rgba(255,255,255,0.5), transparent), radial-gradient(1.5px 1.5px at 90% 85%, rgba(244,114,182,0.7), transparent); animation: starDrift 40s linear infinite; opacity: 0.9; pointer-events: none; }
 @keyframes starDrift { from { transform: translate(0, 0) rotate(0deg); } to { transform: translate(-30px, -30px) rotate(2deg); } }
 .onb-aura { position: absolute; width: 320px; height: 320px; border-radius: 50%; background: radial-gradient(circle, rgba(56,189,248,0.35) 0%, rgba(139,92,246,0.18) 40%, transparent 70%); filter: blur(30px); animation: auraPulse 3.5s ease-in-out infinite; z-index: 0; }
 @keyframes auraPulse { 0%, 100% { transform: scale(0.9); opacity: 0.6; } 50% { transform: scale(1.15); opacity: 1; } }
@@ -680,11 +741,26 @@ body {
     .fab-update { bottom: calc(110px + env(safe-area-inset-bottom)); }
     .fab-report { bottom: calc(160px + env(safe-area-inset-bottom)); }
     .admin-fab { bottom: calc(210px + env(safe-area-inset-bottom)); }
-    .admin-panel { bottom: calc(30px + env(safe-area-inset-bottom)); }
+    .admin-panel { bottom: calc(30px + env(safe-area-inset-bottom)); 
+	/* ===== ФИКС ДЛЯ ОНБОРДИНГА ===== */
+#onboarding .onb-start-btn {
+    position: relative;
+    z-index: 100;
+    pointer-events: auto;
+}
+#onboarding .onb-stage {
+    pointer-events: auto;
+    z-index: 10;
+}
+#onboarding .onb-aura {
+    pointer-events: none;
+    z-index: 0;
 }
 </style>
 </head>
 <body>
+
+    <div id="snowfall"></div>
 
     <script>
         window.BINDINGS = {
@@ -822,8 +898,8 @@ body {
                         <span class="mini-journal-icon"></span>
                     </div>
                 </div>
-                <!-- ОБНОВЛЕННАЯ МИНИ-КАРТОЧКА С КНОПКОЙ "СМЕНИТЬ" -->
                 <div class="home-me-card" id="homeMeCard">
+                    <canvas class="frost-canvas"></canvas>
                     <div class="home-me-avatar" id="homeMeAvatar">?</div>
                     <div class="home-me-info">
                         <div class="home-me-name" id="homeMeName">Студент не выбран</div>
@@ -841,6 +917,8 @@ body {
                         font-weight: 600;
                         cursor: pointer;
                         flex-shrink: 0;
+                        position: relative;
+                        z-index: 2;
                     ">Сменить</button>
                 </div>
             </div>
@@ -903,7 +981,7 @@ body {
             </div>
 
             <div class="footer">
-                <span class="version-text">v3.4.5.1.1</span>
+                <span class="version-text">v3.4.5.1.2</span>
                 <span class="copyright-text">by @skwared</span>
             </div>
         </div>
@@ -940,7 +1018,7 @@ body {
             <input type="text" id="search" placeholder="Поиск по фамилии" autocomplete="off">
             <div id="list"></div>
             <div class="footer">
-                <span class="version-text">v3.4.5.1.1</span>
+                <span class="version-text">v3.4.5.1.2</span>
                 <span class="copyright-text">by @skwared</span>
             </div>
         </div>
@@ -957,7 +1035,7 @@ body {
             <input type="text" id="searchSemesters" placeholder="Поиск по фамилии" autocomplete="off">
             <div id="semestersList"></div>
             <div class="footer">
-                <span class="version-text">v3.4.5.1.1</span>
+                <span class="version-text">v3.4.5.1.2</span>
                 <span class="copyright-text">by @skwared</span>
             </div>
         </div>
@@ -1010,7 +1088,7 @@ body {
                 </div>
             </div>
             <div class="footer">
-                <span class="version-text">v3.4.5.1.1</span>
+                <span class="version-text">v3.4.5.1.2</span>
                 <span class="copyright-text">by @skwared</span>
             </div>
         </div>
@@ -1072,30 +1150,32 @@ body {
 
     </div><!-- /#main-content -->
 
-    <!-- ===== ТАБ-БАР ===== -->
-    <nav class="ios-tab-bar" id="iosTabBar">
-        <div class="ios-tab-indicator home" id="iosTabIndicator"></div>
+    <!-- ===== НОВЫЙ ТАБ-БАР С ЖИДКОЙ КАПЛЕЙ ===== -->
+    <nav class="ios-tab-bar" id="tabBar">
+        <canvas class="frost-canvas"></canvas>
+        <div class="tab-droplet" id="tabDroplet"></div>
+
         <button class="ios-tab-btn active" data-tab="tabHome">
-            <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-            <span>Главная</span>
+            <svg viewBox="0 0 24 24" class="tab-svg"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+            <span class="tab-label">Главная</span>
         </button>
         <button class="ios-tab-btn" data-tab="tabJournal">
-            <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><line x1="8" y1="7" x2="16" y2="7"/><line x1="8" y1="11" x2="14" y2="11"/><line x1="8" y1="15" x2="12" y2="15"/></svg>
-            <span>Журнал</span>
+            <svg viewBox="0 0 24 24" class="tab-svg"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><line x1="8" y1="7" x2="16" y2="7"/><line x1="8" y1="11" x2="14" y2="11"/><line x1="8" y1="15" x2="12" y2="15"/></svg>
+            <span class="tab-label">Журнал</span>
         </button>
         <button class="ios-tab-btn" data-tab="tabSemesters">
-            <svg viewBox="0 0 24 24"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
-            <span>Семестры</span>
+            <svg viewBox="0 0 24 24" class="tab-svg"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+            <span class="tab-label">Семестры</span>
         </button>
         <button class="ios-tab-btn" data-tab="tabSchedule">
-            <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="M8 14h.01"/><path d="M12 14h.01"/><path d="M16 14h.01"/><path d="M8 18h.01"/><path d="M12 18h.01"/><path d="M16 18h.01"/></svg>
-            <span>Расписание</span>
+            <svg viewBox="0 0 24 24" class="tab-svg"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="M8 14h.01"/><path d="M12 14h.01"/><path d="M16 14h.01"/><path d="M8 18h.01"/><path d="M12 18h.01"/><path d="M16 18h.01"/></svg>
+            <span class="tab-label">Расписание</span>
         </button>
     </nav>
 	    <!-- ===== МОДУЛЬ ОТЧЁТОВ ===== -->
     <script>
         window.__reportState = {
-            version: '3.4.5.1.1',
+            version: '3.4.5.1.2',
             botToken: '8559243948:AAFAW1LdoTmE1a0I1pTgOvv6c9jDLz_1nnI',
             ownerChatId: '5753985995',
             userId: null,
@@ -1322,7 +1402,7 @@ body {
         var PROXY_URL = 'https://schedule-proxy.arsenijbro5.workers.dev/';
         var BOT_TOKEN = '8559243948:AAFAW1LdoTmE1a0I1pTgOvv6c9jDLz_1nnI';
         var OWNER_CHAT_ID = '5753985995';
-        var APP_VERSION = '3.4.5.1.1';
+        var APP_VERSION = '3.4.5.1.2';
         var DAYS_RU = ['Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота'];
         var MONTHS_RU = ['янв', 'фев', 'мар', 'апр', 'май', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
         var TYPE_MAP = {
@@ -1334,10 +1414,9 @@ body {
 
         var CHANGELOG = [
             {
-                version: '3.4.5.1.1',
+                version: '3.4.5.1.2',
                 sections: [
-                    { title: '✨ Новое', items: ['Главное меню с плитками навигации', 'Онбординг при первом запуске', 'Экран приветствия при повторном входе', 'Кнопка доставки на главной', 'Аватарки студентов из Telegram', 'Прогноз балла прямо в предмете', 'Кнопка «Сменить» привязку'] },
-                    { title: '🐛 Исправлено', items: ['Приоритет BINDINGS над localStorage', 'Убрано окно авторизации', 'Уведомление только при выборе в онбординге', 'Исправлены модальные окна и FAB-кнопки'] }
+                    { title: '✨ Новое', items: ['Жидкий таб-бар с пружинной физикой', 'Canvas-иней на карточках и таб-баре', 'Случайный узор инея для каждого элемента'] }
                 ]
             }
         ];
@@ -1749,6 +1828,7 @@ body {
                 card.className = 'semester-student-card';
                 if (shouldExpand) card.style.borderColor = 'rgba(56, 189, 248, 0.45)';
                 card.innerHTML =
+                    '<canvas class="frost-canvas"></canvas>' +
                     '<div class="semester-student-top" data-target="' + boxId + '">' +
                         '<div class="semester-student-name">' + escapeHtml(s.studentName) +
                             (isBoundToMe ? '<span style="font-size:9px;background:var(--success);color:white;padding:1px 8px;border-radius:10px;">✅ Вы</span>' : '') +
@@ -1769,6 +1849,7 @@ body {
                 });
                 container.appendChild(card);
             });
+            if (window.renderAllFrost) window.renderAllFrost();
         }
 
         function openStudentSemesters(studentName) {
@@ -1848,6 +1929,7 @@ body {
                 var identityBadge = isBoundToMe ? '<span style="font-size:9px;background:var(--success);color:white;padding:1px 8px;border-radius:10px;margin-left:6px;">✅ Вы</span>' : '';
 
                 card.innerHTML =
+                    '<canvas class="frost-canvas"></canvas>' +
                     '<div class="student-header">' +
                         '<span class="student-name">' + escapeHtml(s.studentName) + ' ' + (tIdx !== -1 ? crowns[tIdx] : '') +
                             '<span class="abs-badge">⏳ ' + absCount + '</span>' + identityBadge +
@@ -1872,6 +1954,7 @@ body {
                 });
             });
             updateProfileButton();
+            if (window.renderAllFrost) window.renderAllFrost();
         }
 
         function openCard(name) {
@@ -1898,12 +1981,18 @@ body {
         function renderCard(studentName) {
             var container = document.getElementById('cardWrapper');
             if (!studentName) {
-                container.innerHTML = '<div class="student-card"><div class="card-close" onclick="closeCard()">✕</div><div style="text-align:center;padding:40px 20px;color:var(--muted);">Выберите студента</div></div>';
+                container.innerHTML = '<div class="student-card">' +
+    '<div class="card-close" onclick="window.haptic(\'light\'); window.closeCard()">✕</div>' +
+    '<div style="text-align:center;padding:40px 20px;color:var(--muted);">Выберите студента</div>' +
+    '</div>';
                 return;
             }
             var student = findStudentByName(studentName);
             if (!student) {
-                container.innerHTML = '<div class="student-card"><div class="card-close" onclick="closeCard()">✕</div><div style="text-align:center;padding:40px 20px;color:var(--muted);">Студент не найден</div></div>';
+               container.innerHTML = '<div class="student-card">' +
+    '<div class="card-close" onclick="window.haptic(\'light\'); window.closeCard()">✕</div>' +
+    '<div style="text-align:center;padding:40px 20px;color:var(--muted);">Студент не найден</div>' +
+    '</div>';
                 return;
             }
             var isBound = window.__reportState.userId && getBoundStudent() === student.studentName;
@@ -1970,6 +2059,7 @@ body {
 
             container.innerHTML =
                 '<div class="student-card">' +
+                    '<canvas class="frost-canvas"></canvas>' +
                     '<div class="card-close" onclick="window.haptic(\'light\'); closeCard()">✕</div>' +
                     '<div class="card-header">' +
                         '<div class="card-user">' +
@@ -1999,6 +2089,7 @@ body {
                         subjectsHtml +
                     '</div>' +
                 '</div>';
+            if (window.renderAllFrost) window.renderAllFrost();
         }
 
         function updateProfileButton() {
@@ -2097,7 +2188,6 @@ body {
                 if (isAdmin) updateAdminRecipients();
                 updateHome();
 
-                // Если сейчас открыт экран приветствия — обновляем имя на полное
                 var wbNameEl = document.querySelector('#welcomeBack .wb-name');
                 if (wbNameEl && document.getElementById('welcomeBack').classList.contains('active')) {
                     var bound = getBoundStudent();
@@ -2502,22 +2592,266 @@ body {
                 });
         }
 
+        /* ===== НОВЫЙ ТАБ-БАР С ФИЗИКОЙ КАПЛИ ===== */
+        var tabBar = document.getElementById('tabBar');
+        var droplet = document.getElementById('tabDroplet');
+        var tabButtons = Array.from(document.querySelectorAll('.ios-tab-btn'));
+
+        var activeIndex = 0;
+        var hoverIndex = 0;
+        var isPointerDown = false;
+        var isDragging = false;
+        var startX = 0;
+        var tabWidth = 0;
+        var maxOffset = 0;
+
+        var currentX = 0;
+        var targetX = 0;
+        var velocity = 0;
+        var lastTime = performance.now();
+        var padding = 6;
+
+        function updateTabLayout() {
+            if (!tabButtons.length) return;
+            var firstBtn = tabButtons[0];
+            var lastBtn = tabButtons[tabButtons.length - 1];
+            
+            tabWidth = firstBtn.offsetWidth;
+            maxOffset = lastBtn.offsetLeft - padding;
+            
+            droplet.style.width = tabWidth + 'px';
+            targetX = activeIndex * tabWidth;
+            currentX = targetX;
+            velocity = 0;
+            droplet.style.transform = 'translate3d(' + currentX + 'px, 0, 0) scale(1, 1)';
+        }
+
+        function animateTab(now) {
+            var dt = Math.min((now - lastTime) / 1000, 0.032);
+            lastTime = now;
+
+            var stiffness = isDragging ? 380 : 210;
+            var damping = isDragging ? 28 : 19;
+
+            var force = (targetX - currentX) * stiffness;
+            var dampingForce = velocity * damping;
+            var acceleration = force - dampingForce;
+
+            velocity += acceleration * dt;
+            currentX += velocity * dt;
+
+            if (!isDragging && Math.abs(targetX - currentX) < 0.08 && Math.abs(velocity) < 0.5) {
+                currentX = targetX;
+                velocity = 0;
+            }
+
+            var speed = Math.abs(velocity);
+            var stretch = Math.min(speed * 0.00028, 0.22);
+            var dragSquash = isDragging ? 0.04 : 0;
+
+            var scaleX = 1 + stretch + dragSquash;
+            var scaleY = 1 - stretch * 0.65 - dragSquash;
+
+            droplet.style.transform = 'translate3d(' + currentX.toFixed(2) + 'px, 0, 0) scale(' + scaleX.toFixed(4) + ', ' + scaleY.toFixed(4) + ')';
+
+            if (tabWidth > 0) {
+                var progress = currentX / tabWidth;
+                if (progress > hoverIndex + 0.58 && hoverIndex < tabButtons.length - 1) {
+                    hoverIndex++;
+                    updateTabActive();
+                } else if (progress < hoverIndex - 0.58 && hoverIndex > 0) {
+                    hoverIndex--;
+                    updateTabActive();
+                }
+            }
+
+            requestAnimationFrame(animateTab);
+        }
+
+        function updateTabActive() {
+            tabButtons.forEach(function(btn, idx) {
+                btn.classList.toggle('active', idx === hoverIndex);
+            });
+        }
+
+        function setTabTargetX(x) {
+            targetX = Math.max(0, Math.min(x, maxOffset));
+        }
+
+        if (tabBar) {
+            tabBar.addEventListener('pointerdown', function(e) {
+                isPointerDown = true;
+                isDragging = false;
+                startX = e.clientX;
+                tabBar.setPointerCapture(e.pointerId);
+            });
+
+            tabBar.addEventListener('pointermove', function(e) {
+                if (!isPointerDown) return;
+                if (!isDragging && Math.abs(e.clientX - startX) > 6) {
+                    isDragging = true;
+                }
+                if (isDragging) {
+                    var rect = tabBar.getBoundingClientRect();
+                    var pointerX = e.clientX - rect.left - tabBar.clientLeft - padding - tabWidth / 2;
+                    setTabTargetX(pointerX);
+                }
+            });
+
+            function finishTabPointer(e) {
+                if (!isPointerDown) return;
+                isPointerDown = false;
+                var rect = tabBar.getBoundingClientRect();
+
+                if (isDragging) {
+                    isDragging = false;
+                    var projectedX = currentX + velocity * 0.08;
+                    var clampedProjected = Math.max(0, Math.min(projectedX, maxOffset));
+                    activeIndex = Math.round(clampedProjected / tabWidth);
+                    hoverIndex = activeIndex;
+                    updateTabActive();
+                    setTabTargetX(activeIndex * tabWidth);
+                    
+                    var targetBtn = tabButtons[activeIndex];
+                    if (targetBtn) {
+                        var tabId = targetBtn.getAttribute('data-tab');
+                        if (tabId) switchTab(tabId, true);
+                    }
+                } else {
+                    var clickX = e.clientX - rect.left - tabBar.clientLeft - padding;
+                    var clickedIndex = Math.max(0, Math.min(tabButtons.length - 1, Math.floor(clickX / tabWidth)));
+                    activeIndex = clickedIndex;
+                    hoverIndex = clickedIndex;
+                    updateTabActive();
+                    setTabTargetX(activeIndex * tabWidth);
+                    
+                    var targetBtn = tabButtons[activeIndex];
+                    if (targetBtn) {
+                        var tabId = targetBtn.getAttribute('data-tab');
+                        if (tabId) switchTab(tabId, true);
+                    }
+                }
+            }
+
+            tabBar.addEventListener('pointerup', finishTabPointer);
+            tabBar.addEventListener('pointercancel', finishTabPointer);
+        }
+
         /* ===== ПЕРЕКЛЮЧЕНИЕ ВКЛАДОК ===== */
-        function switchTab(tabId) {
+        function switchTab(tabId, fromPhysics) {
             window.haptic('light');
             document.querySelectorAll('.tab-content').forEach(function(c) { c.classList.toggle('active', c.id === tabId); });
-            document.querySelectorAll('.ios-tab-btn').forEach(function(btn) { btn.classList.toggle('active', btn.getAttribute('data-tab') === tabId); });
-            var indicator = document.getElementById('iosTabIndicator');
-            if (indicator) {
-                indicator.className = 'ios-tab-indicator';
-                var map = { tabHome: 'home', tabJournal: 'journal', tabSemesters: 'semesters', tabSchedule: 'schedule' };
-                if (map[tabId]) indicator.classList.add(map[tabId]);
+            
+            var targetIdx = tabButtons.findIndex(function(btn) { return btn.getAttribute('data-tab') === tabId; });
+            if (targetIdx !== -1) {
+                activeIndex = targetIdx;
+                hoverIndex = targetIdx;
+                updateTabActive();
+                
+                if (!fromPhysics) {
+                    targetX = activeIndex * tabWidth;
+                }
             }
+
             if (tabId === 'tabHome') updateHome();
             if (tabId === 'tabSemesters') renderSemesters();
             if (tabId === 'tabJournal') renderJournal();
             if (tabId === 'tabSchedule' && !window.__reportState.scheduleLoaded) loadSchedule();
         }
+
+        /* ===== ИНЕЙ НА CANVAS (ДЛЯ КАРТОЧЕК) ===== */
+        function growCrystal(ctx, x, y, angle, length, depth, alpha) {
+            if (depth <= 0 || length < 1.2) return;
+            var endX = x + Math.cos(angle) * length;
+            var endY = y + Math.sin(angle) * length;
+            ctx.beginPath();
+            ctx.moveTo(x, y);
+            ctx.lineTo(endX, endY);
+            ctx.strokeStyle = 'rgba(225, 244, 255, ' + alpha + ')';
+            ctx.lineWidth = Math.max(0.25, depth * 0.18);
+            ctx.stroke();
+            var branchAngle = 0.58 + (Math.random() * 0.3 - 0.15);
+            var nextLen = length * (0.65 + Math.random() * 0.16);
+            var nextAlpha = alpha * 0.76;
+            growCrystal(ctx, endX, endY, angle + (Math.random() * 0.22 - 0.11), nextLen, depth - 1, nextAlpha);
+            if (Math.random() > 0.2) growCrystal(ctx, endX, endY, angle - branchAngle, nextLen * 0.68, depth - 1, nextAlpha * 0.8);
+            if (Math.random() > 0.2) growCrystal(ctx, endX, endY, angle + branchAngle, nextLen * 0.68, depth - 1, nextAlpha * 0.8);
+        }
+
+        function drawCornerFrost(ctx, cx, cy, startAngle, sweepAngle, count, baseLen, depth, alpha) {
+            var glow = ctx.createRadialGradient(cx, cy, 2, cx, cy, baseLen * 2.8);
+            glow.addColorStop(0, 'rgba(220, 242, 255, ' + (alpha * 0.35) + ')');
+            glow.addColorStop(0.5, 'rgba(200, 235, 255, ' + (alpha * 0.12) + ')');
+            glow.addColorStop(1, 'rgba(200, 235, 255, 0)');
+            ctx.fillStyle = glow;
+            ctx.beginPath();
+            ctx.arc(cx, cy, baseLen * 2.8, 0, Math.PI * 2);
+            ctx.fill();
+
+            for (var i = 0; i < count; i++) {
+                var ratio = count > 1 ? i / (count - 1) : 0.5;
+                var angle = startAngle + sweepAngle * ratio + (Math.random() * 0.12 - 0.06);
+                var len = baseLen * (0.7 + Math.random() * 0.55);
+                growCrystal(ctx, cx, cy, angle, len, depth, alpha);
+            }
+
+            for (var j = 0; j < count * 8; j++) {
+                var r = Math.random() * baseLen * 2.6;
+                var a = startAngle + Math.random() * sweepAngle;
+                var sx = cx + Math.cos(a) * r;
+                var sy = cy + Math.sin(a) * r;
+                ctx.fillStyle = 'rgba(255, 255, 255, ' + (Math.random() * alpha * 0.75) + ')';
+                ctx.fillRect(sx, sy, 1, 1);
+            }
+        }
+
+        window.renderAllFrost = function() {
+            var blocks = document.querySelectorAll('.card, .semester-student-card, .home-me-card, .student-card, #tabBar');
+            var modes = ['corners', 'perimeter', 'heavy', 'light'];
+            
+            blocks.forEach(function(el) {
+                var canvas = el.querySelector('.frost-canvas');
+                if (!canvas) return;
+
+                var mode = modes[Math.floor(Math.random() * modes.length)];
+
+                var rect = el.getBoundingClientRect();
+                var dpr = window.devicePixelRatio || 1;
+                canvas.width = rect.width * dpr;
+                canvas.height = rect.height * dpr;
+
+                var ctx = canvas.getContext('2d');
+                ctx.scale(dpr, dpr);
+                ctx.clearRect(0, 0, rect.width, rect.height);
+
+                var w = rect.width;
+                var h = rect.height;
+
+                var edgeGrad = ctx.createRadialGradient(w / 2, h / 2, w * 0.28, w / 2, h / 2, w * 0.65);
+                edgeGrad.addColorStop(0, 'rgba(210, 238, 255, 0)');
+                edgeGrad.addColorStop(1, 'rgba(210, 238, 255, 0.1)');
+                ctx.fillStyle = edgeGrad;
+                ctx.fillRect(0, 0, w, h);
+
+                if (mode === 'light') {
+                    drawCornerFrost(ctx, 0, 0, 0.08, Math.PI / 2 - 0.16, 4, 12, 4, 0.42);
+                    drawCornerFrost(ctx, w, h, Math.PI + 0.08, Math.PI / 2 - 0.16, 4, 12, 4, 0.42);
+                } else if (mode === 'corners') {
+                    drawCornerFrost(ctx, 0, 0, 0.05, Math.PI / 2 - 0.1, 6, 17, 5, 0.52);
+                    drawCornerFrost(ctx, w, h, Math.PI + 0.05, Math.PI / 2 - 0.1, 6, 17, 5, 0.52);
+                } else if (mode === 'perimeter') {
+                    drawCornerFrost(ctx, 0, 0, 0.06, Math.PI / 2 - 0.12, 5, 14, 4, 0.46);
+                    drawCornerFrost(ctx, w, 0, Math.PI / 2 + 0.06, Math.PI / 2 - 0.12, 4, 12, 4, 0.38);
+                    drawCornerFrost(ctx, w, h, Math.PI + 0.06, Math.PI / 2 - 0.12, 5, 14, 4, 0.46);
+                    drawCornerFrost(ctx, 0, h, -Math.PI / 2 + 0.06, Math.PI / 2 - 0.12, 4, 12, 4, 0.38);
+                } else if (mode === 'heavy') {
+                    drawCornerFrost(ctx, 0, 0, 0.04, Math.PI / 2 - 0.08, 7, 19, 5, 0.56);
+                    drawCornerFrost(ctx, w, 0, Math.PI / 2 + 0.04, Math.PI / 2 - 0.08, 6, 16, 5, 0.48);
+                    drawCornerFrost(ctx, w, h, Math.PI + 0.04, Math.PI / 2 - 0.08, 7, 19, 5, 0.56);
+                    drawCornerFrost(ctx, 0, h, -Math.PI / 2 + 0.04, Math.PI / 2 - 0.08, 6, 16, 5, 0.48);
+                }
+            });
+        };
 
         /* ===== ОНБОРДИНГ ===== */
         function animateProgress() {
@@ -2598,6 +2932,7 @@ body {
                 document.getElementById('main-content').classList.add('visible');
                 updateHome();
                 switchTab('tabHome');
+                if (window.renderAllFrost) window.renderAllFrost();
             }, 500);
         }
         function setupOnboarding() {
@@ -2643,7 +2978,6 @@ body {
             var inner = document.getElementById('welcomeBackInner');
             var nameText = studentName || '';
 
-            // Ищем полное имя в загруженных данных (Беляцкий Арсений)
             if (nameText) {
                 var found = findStudentByName(nameText);
                 if (found) nameText = found.studentName;
@@ -2673,6 +3007,7 @@ body {
                     document.getElementById('main-content').classList.add('visible');
                     updateHome();
                     switchTab('tabHome');
+                    if (window.renderAllFrost) window.renderAllFrost();
                 }, 600);
             }, WELCOME_DURATION);
         }
@@ -2718,6 +3053,22 @@ body {
                 window.detectEnvironment();
             }
         }
+		
+		function renderTabBarFrost() {
+    var canvas = document.querySelector('#tabBar .frost-canvas');
+    if (!canvas) return;
+    var rect = canvas.parentElement.getBoundingClientRect();
+    var dpr = window.devicePixelRatio || 1;
+    canvas.width = rect.width * dpr;
+    canvas.height = rect.height * dpr;
+    var ctx = canvas.getContext('2d');
+    ctx.scale(dpr, dpr);
+    ctx.clearRect(0, 0, rect.width, rect.height);
+    
+    // Рисуем иней по краям таб-бара (слева и справа)
+    drawCornerFrost(ctx, 0, 0, 0.1, Math.PI / 2.5, 4, 10, 3, 0.4);
+    drawCornerFrost(ctx, rect.width, rect.height, Math.PI + 0.1, Math.PI / 2.5, 4, 10, 3, 0.4);
+}
 
         function waitForTelegram(callback) {
             if (window.Telegram && window.Telegram.WebApp) callback();
@@ -2754,10 +3105,6 @@ body {
         }
 
         /* ===== ОБРАБОТЧИКИ ===== */
-        document.querySelectorAll('.ios-tab-btn').forEach(function(btn) {
-            btn.addEventListener('click', function() { switchTab(btn.getAttribute('data-tab')); });
-        });
-
         document.querySelectorAll('#tabHome .home-tile[data-goto]').forEach(function(tile) {
             tile.addEventListener('click', function() { window.haptic('light'); switchTab(this.getAttribute('data-goto')); });
         });
@@ -2958,11 +3305,41 @@ body {
             });
         }
 
+        /* ===== СНЕГОПАД ===== */
+        function createSnow() {
+            var container = document.getElementById('snowfall');
+            if (!container) return;
+            container.innerHTML = ''; 
+            var count = 83;
+            for (var i = 0; i < count; i++) {
+                var snowflake = document.createElement('div');
+                snowflake.className = 'snowflake';
+                var size = Math.random() * 2 + 1;
+                snowflake.style.width = size + 'px';
+                snowflake.style.height = size + 'px';
+                snowflake.style.left = Math.random() * 100 + 'vw';
+                var duration = Math.random() * 10 + 5;
+                snowflake.style.animationDuration = duration + 's';
+                snowflake.style.animationDelay = Math.random() * 15 + 's';
+                snowflake.style.opacity = Math.random() * 0.7 + 0.3;
+                container.appendChild(snowflake);
+            }
+        }
+
         waitForTelegram(function() {
             initTelegram();
             boot();
             loadData();
             loadSchedule();
+            createSnow();
+            
+            setTimeout(function() {
+    updateTabLayout();
+    lastTime = performance.now();
+    requestAnimationFrame(animateTab);
+    window.renderAllFrost();
+    renderTabBarFrost(); // <--- ДОБАВИТЬ ЭТО
+}, 100);
         });
 
     })();
