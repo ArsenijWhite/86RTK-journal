@@ -482,11 +482,11 @@ body {
 #tabHome .home-tile:active { transform: scale(0.96); }
 #tabHome .tile-journal::after   { background: #38bdf8; }
 #tabHome .tile-semesters::after { background: #f472b6; }
-#tabHome .tile-schedule::after  { background: #4ade80; }
+#tabHome .tile-games::after     { background: #4ade80; }
 #tabHome .tile-delivery::after  { background: #60a5fa; }
 #tabHome .tile-journal   { border-color: rgba(56,189,248,0.25); }
 #tabHome .tile-semesters { border-color: rgba(244,114,182,0.25); }
-#tabHome .tile-schedule  { border-color: rgba(74,222,128,0.25); }
+#tabHome .tile-games     { border-color: rgba(74,222,128,0.25); }
 #tabHome .tile-delivery  { border-color: rgba(96,165,250,0.3); }
 #tabHome .home-tile-icon { font-size: 24px; margin-bottom: 10px; display: block; }
 #tabHome .home-tile-title { font-size: 15px; font-weight: 700; margin-bottom: 2px; }
@@ -754,8 +754,10 @@ body {
     .fab-update { bottom: calc(110px + env(safe-area-inset-bottom)); }
     .fab-report { bottom: calc(160px + env(safe-area-inset-bottom)); }
     .admin-fab { bottom: calc(210px + env(safe-area-inset-bottom)); }
-    .admin-panel { bottom: calc(30px + env(safe-area-inset-bottom)); 
-	/* ===== ФИКС ДЛЯ ОНБОРДИНГА ===== */
+    .admin-panel { bottom: calc(30px + env(safe-area-inset-bottom)); }
+}
+
+/* ===== ФИКС ДЛЯ ОНБОРДИНГА ===== */
 #onboarding .onb-start-btn {
     position: relative;
     z-index: 100;
@@ -772,6 +774,15 @@ body {
 #tabHome .home-me-card .frost-canvas {
     opacity: 0.15 !important;
 }
+#gamesOverlay {
+    position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 4000;
+    display: none; flex-direction: column; background: #081224;
+    padding-top: calc(var(--tg-safe-area-top, 0px) + var(--tg-content-safe-area-top, 0px));
+    padding-bottom: var(--tg-safe-area-bottom, 0px);
+}
+#gamesOverlay.open { display: flex; animation: fadeIn 0.25s ease; }
+#gamesOverlay iframe { flex: 1; width: 100%; height: 100%; border: 0; background: #081224; }
+body.games-open { overflow: hidden; }
 </style>
 </head>
 <body>
@@ -950,10 +961,10 @@ body {
                     <div class="home-tile-title">Семестры</div>
                     <div class="home-tile-desc">Итоги за год</div>
                 </button>
-                <button class="home-tile tile-schedule" data-goto="tabSchedule">
-                    <div class="home-tile-icon">📅</div>
-                    <div class="home-tile-title">Расписание</div>
-                    <div class="home-tile-desc">Пары на неделю</div>
+                <button class="home-tile tile-games" data-goto="tabGames">
+                    <div class="home-tile-icon">🎮</div>
+                    <div class="home-tile-title">Мини-игры</div>
+                    <div class="home-tile-desc">Новогодний турнир</div>
                 </button>
                 <button class="home-tile tile-delivery" id="deliveryBtnHome">
                     <svg class="delivery-svg" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -1056,59 +1067,6 @@ body {
             </div>
         </div>
 
-        <!-- РАСПИСАНИЕ -->
-        <div class="tab-content" id="tabSchedule">
-            <div class="schedule-header">
-                <div>
-                    <h2>
-                        <span class="schedule-logo">
-                            <span class="calendar-icon">
-                                <span class="dot d1"></span>
-                                <span class="dot d2"></span>
-                                <span class="dot d3"></span>
-                                <span class="dot d4"></span>
-                                <span class="icon-inner">
-                                    <span class="day" id="scheduleLogoDay">--</span>
-                                    <span class="month" id="scheduleLogoMonth">---</span>
-                                </span>
-                            </span>
-                        </span>
-                        Расписание
-                    </h2>
-                    <span class="week-label" id="scheduleWeekLabel">Загрузка...</span>
-                </div>
-            </div>
-
-            <div class="schedule-controls">
-                <button id="schedulePrevWeek">
-                    <svg viewBox="0 0 24 24" width="14" height="14"><path d="M15 18l-6-6 6-6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                    <span>Пред.</span>
-                </button>
-                <button id="scheduleCurrentWeek" class="active">
-                    <span>Текущая</span>
-                </button>
-                <button id="scheduleNextWeek">
-                    <span>След.</span>
-                    <svg viewBox="0 0 24 24" width="14" height="14"><path d="M9 18l6-6-6-6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                </button>
-                <button id="scheduleRefreshBtn">
-                    <svg viewBox="0 0 24 24"><path d="M23 4v6h-6M1 20v-6h6M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
-                    <span>Обновить</span>
-                </button>
-            </div>
-
-            <div id="scheduleContent">
-                <div class="schedule-loader">
-                    <div class="spinner"></div>
-                    <span>Загрузка расписания...</span>
-                </div>
-            </div>
-            <div class="footer">
-                <span class="version-text">v3.4.5.1.2</span>
-                <span class="copyright-text">by @skwared</span>
-            </div>
-        </div>
-
         <!-- АДМИН FAB -->
         <div class="admin-fab" id="adminFab">
             <svg viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
@@ -1166,6 +1124,10 @@ body {
 
     </div><!-- /#main-content -->
 
+    <!-- ===== МИНИ-ИГРЫ (встроены в журнал) ===== -->
+    <div id="gamesOverlay" aria-hidden="true"><iframe id="gamesFrame" title="Мини-игры 86РТК"></iframe></div>
+    <script>window.__GAMES_HTML = "<!DOCTYPE html>\n<html lang=\"ru\">\n<head>\n<script>try{if(!window.Telegram&&window.parent&&window.parent!==window&&window.parent.Telegram){window.Telegram=window.parent.Telegram;}}catch(e){}<\/script>\n<meta charset=\"UTF-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no\">\n<title>Игры 86РТК — Новогодний сезон 20.12–20.01<\/title>\n<script src=\"https://telegram.org/js/telegram-web-app.js\"><\/script>\n<style>\n  :root {\n    --bg: #081224;\n    --bg-elev: #11223d;\n    --bg-card: #162b4d;\n    --bg-card-2: #1f3b66;\n    --border: rgba(145, 206, 255, 0.22);\n    --text: #f0f6ff;\n    --muted: #a6c2e6;\n    --accent: #4fd1ff;\n    --accent-2: #7ef29d;\n    --gold: #ffd466;\n    --silver: #d9e6f7;\n    --bronze: #f0a875;\n    --danger: #ff7676;\n    --ok: #7ef29d;\n    --cyan: #5ce1e6;\n    --radius: 19px;\n    --shadow: 0 14px 36px rgba(3, 10, 26, 0.45);\n  }\n\n  * {\n    box-sizing: border-box;\n    -webkit-tap-highlight-color: transparent;\n  }\n\n  html, body {\n    margin: 0;\n    padding: 0;\n    background:\n      radial-gradient(ellipse at 15% 0%, rgba(79, 209, 255, .24), transparent 42%),\n      radial-gradient(ellipse at 88% 20%, rgba(124, 131, 253, .22), transparent 38%),\n      radial-gradient(ellipse at 50% 100%, rgba(255, 212, 102, .12), transparent 45%),\n      linear-gradient(160deg, #0d1d3a 0%, #071022 65%, #050b18 100%);\n    color: var(--text);\n    font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Inter, sans-serif;\n    min-height: 100vh;\n    overflow-x: hidden;\n  }\n\n  #snowCanvas {\n    position: fixed;\n    inset: 0;\n    pointer-events: none;\n    z-index: 0;\n  }\n\n  /* Festive Garland Strip */\n  .garland-bar {\n    position: sticky;\n    top: 0;\n    z-index: 15;\n    display: flex;\n    justify-content: space-around;\n    align-items: center;\n    padding: 4px 10px;\n    background: rgba(8, 18, 36, 0.72);\n    backdrop-filter: blur(8px);\n    border-bottom: 1px solid rgba(145, 206, 255, 0.14);\n    pointer-events: none;\n  }\n\n  .bulb {\n    width: 8px;\n    height: 11px;\n    border-radius: 50% 50% 45% 45%;\n    animation: twinkle 1.6s infinite alternate ease-in-out;\n  }\n\n  .bulb:nth-child(4n+1) { background: #ff6b6b; box-shadow: 0 0 10px #ff6b6b; animation-delay: 0s; }\n  .bulb:nth-child(4n+2) { background: #ffd466; box-shadow: 0 0 10px #ffd466; animation-delay: 0.4s; }\n  .bulb:nth-child(4n+3) { background: #4fd1ff; box-shadow: 0 0 10px #4fd1ff; animation-delay: 0.8s; }\n  .bulb:nth-child(4n+4) { background: #7ef29d; box-shadow: 0 0 10px #7ef29d; animation-delay: 1.2s; }\n\n  @keyframes twinkle {\n    0% { opacity: 0.45; transform: scale(0.9); }\n    100% { opacity: 1; transform: scale(1.15); }\n  }\n\n  .app {\n    position: relative;\n    z-index: 1;\n    max-width: 540px;\n    margin: 0 auto;\n    padding: 12px 14px 96px;\n  }\n\n  /* Header */\n  .topbar {\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    gap: 10px;\n    background: linear-gradient(135deg, rgba(25, 48, 86, .95), rgba(16, 33, 62, .95));\n    backdrop-filter: blur(14px);\n    border: 1px solid var(--border);\n    border-radius: var(--radius);\n    padding: 12px 14px;\n    box-shadow: var(--shadow);\n    margin-bottom: 12px;\n  }\n\n  .brand-title {\n    font-size: 16px;\n    font-weight: 800;\n    letter-spacing: 0.2px;\n    display: flex;\n    align-items: center;\n    gap: 7px;\n  }\n\n  .brand-sub {\n    font-size: 12px;\n    color: var(--muted);\n    margin-top: 2px;\n  }\n\n  .player-pill {\n    display: flex;\n    align-items: center;\n    gap: 8px;\n    background: var(--bg-card-2);\n    border: 1px solid var(--border);\n    border-radius: 999px;\n    padding: 6px 11px;\n    font-size: 12px;\n    cursor: pointer;\n    transition: transform 0.15s ease, border-color 0.15s ease;\n  }\n\n  .player-pill:active {\n    transform: scale(0.97);\n  }\n\n  .player-dot {\n    width: 8px;\n    height: 8px;\n    border-radius: 50%;\n    background: var(--accent);\n    box-shadow: 0 0 8px var(--accent);\n  }\n\n  /* Season Banner */\n  .season-banner {\n    background: linear-gradient(125deg, rgba(79, 209, 255, .18), rgba(124, 131, 253, .16), rgba(255, 212, 102, .12));\n    border: 1px solid rgba(145, 206, 255, .32);\n    border-radius: var(--radius);\n    padding: 12px 14px;\n    margin-bottom: 12px;\n    display: flex;\n    flex-direction: column;\n    gap: 6px;\n  }\n\n  .season-top {\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    gap: 8px;\n    flex-wrap: wrap;\n  }\n\n  .badge-mode {\n    font-size: 11px;\n    font-weight: 700;\n    padding: 4px 10px;\n    border-radius: 999px;\n    text-transform: uppercase;\n    letter-spacing: 0.4px;\n  }\n\n  .mode-warmup {\n    background: rgba(79, 209, 255, 0.2);\n    color: var(--accent);\n    border: 1px solid rgba(79, 209, 255, 0.4);\n  }\n\n  .mode-active {\n    background: rgba(126, 242, 157, 0.2);\n    color: var(--ok);\n    border: 1px solid rgba(126, 242, 157, 0.4);\n  }\n\n  .mode-ended {\n    background: rgba(166, 194, 230, 0.2);\n    color: var(--silver);\n    border: 1px solid rgba(166, 194, 230, 0.35);\n  }\n\n  .season-dates {\n    font-size: 12px;\n    color: var(--gold);\n    font-weight: 700;\n  }\n\n  .season-text {\n    font-size: 13px;\n    line-height: 1.4;\n    color: var(--text);\n  }\n\n  /* Stats Strip */\n  .stats-grid {\n    display: grid;\n    grid-template-columns: repeat(3, 1fr);\n    gap: 8px;\n    margin-bottom: 12px;\n  }\n\n  .stat-box {\n    background: linear-gradient(150deg, #1b345c, #132544);\n    border: 1px solid var(--border);\n    border-radius: 15px;\n    padding: 10px 6px;\n    text-align: center;\n  }\n\n  .stat-val {\n    font-size: 15px;\n    font-weight: 800;\n    color: var(--text);\n  }\n\n  .stat-val.accent { color: var(--gold); }\n  .stat-val.mint { color: var(--accent); }\n\n  .stat-lbl {\n    font-size: 11px;\n    color: var(--muted);\n    margin-top: 2px;\n  }\n\n  .panel {\n    display: none;\n  }\n\n  .panel.active {\n    display: block;\n    animation: fadeIn 0.2s ease;\n  }\n\n  @keyframes fadeIn {\n    from { opacity: 0; transform: translateY(4px); }\n    to { opacity: 1; transform: translateY(0); }\n  }\n\n  /* Cards */\n  .card {\n    background: linear-gradient(155deg, rgba(23, 44, 79, .97), rgba(15, 30, 56, .97));\n    border: 1px solid var(--border);\n    border-radius: var(--radius);\n    padding: 15px;\n    margin-bottom: 12px;\n    box-shadow: var(--shadow);\n  }\n\n  .card-title {\n    font-size: 15px;\n    font-weight: 800;\n    margin: 0 0 6px;\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    gap: 8px;\n  }\n\n  .card-desc {\n    font-size: 13px;\n    color: var(--muted);\n    margin: 0 0 12px;\n    line-height: 1.42;\n  }\n\n  /* Game selector pills */\n  .game-picker {\n    display: grid;\n    grid-template-columns: repeat(2, minmax(0, 1fr));\n    gap: 8px;\n    margin-bottom: 12px;\n  }\n\n  .game-chip {\n    background: var(--bg-elev);\n    border: 1px solid var(--border);\n    border-radius: 14px;\n    padding: 10px 11px;\n    text-align: left;\n    color: var(--text);\n    cursor: pointer;\n    transition: all 0.16s ease;\n  }\n\n  .game-chip.active {\n    border-color: var(--accent);\n    background: linear-gradient(135deg, rgba(79, 209, 255, .26), rgba(124, 131, 253, .22));\n    box-shadow: 0 4px 16px rgba(79, 209, 255, 0.18);\n  }\n\n  .game-chip-name {\n    font-size: 13px;\n    font-weight: 700;\n    display: block;\n  }\n\n  .game-chip-tag {\n    font-size: 11px;\n    color: var(--muted);\n    display: block;\n    margin-top: 2px;\n  }\n\n  /* Buttons */\n  .btn {\n    border: none;\n    border-radius: 12px;\n    padding: 10px 14px;\n    font-size: 13px;\n    font-weight: 800;\n    cursor: pointer;\n    transition: transform 0.12s ease, opacity 0.15s ease;\n    color: #07152b;\n    background: linear-gradient(135deg, #72e0ff, #ffd466);\n    box-shadow: 0 5px 16px rgba(79, 209, 255, .24);\n  }\n\n  .btn:active {\n    transform: scale(0.97);\n  }\n\n  .btn:disabled {\n    opacity: 0.5;\n    cursor: not-allowed;\n  }\n\n  .btn-secondary {\n    background: var(--bg-card-2);\n    color: var(--text);\n    border: 1px solid var(--border);\n    box-shadow: none;\n  }\n\n  .btn-warn {\n    background: rgba(255, 212, 102, 0.18);\n    color: var(--gold);\n    border: 1px solid rgba(255, 212, 102, 0.38);\n    box-shadow: none;\n  }\n\n  .btn-sm {\n    padding: 7px 11px;\n    font-size: 12px;\n    border-radius: 10px;\n  }\n\n  .row-actions {\n    display: flex;\n    gap: 8px;\n    flex-wrap: wrap;\n    align-items: center;\n  }\n\n  .hud-bar {\n    display: flex;\n    justify-content: space-between;\n    align-items: center;\n    gap: 8px;\n    background: rgba(11, 23, 44, .85);\n    border: 1px solid rgba(145, 206, 255, .2);\n    border-radius: 13px;\n    padding: 9px 11px;\n    margin-bottom: 10px;\n    font-size: 12px;\n  }\n\n  /* =========================================================\n     GAME 1: FEED THE CYBER-PET (Пингви-бот Снежок-86)\n     ========================================================= */\n  .pet-stage {\n    position: relative;\n    border-radius: 18px;\n    padding: 16px 12px 14px;\n    margin: 10px 0 12px;\n    background:\n      radial-gradient(circle at 50% 25%, rgba(79, 209, 255, 0.25), transparent 60%),\n      linear-gradient(180deg, #13294b 0%, #0d1d38 72%, #1d3c63 100%);\n    border: 1px solid rgba(145, 206, 255, 0.28);\n    text-align: center;\n    overflow: hidden;\n  }\n\n  .pet-snowdrift {\n    position: absolute;\n    left: -10%;\n    right: -10%;\n    bottom: -14px;\n    height: 36px;\n    border-radius: 50%;\n    background: linear-gradient(180deg, rgba(224, 244, 255, 0.26), rgba(154, 208, 245, 0.12));\n    pointer-events: none;\n  }\n\n  .pet-craving-bubble {\n    display: inline-flex;\n    align-items: center;\n    gap: 8px;\n    background: rgba(8, 18, 36, 0.85);\n    border: 2px solid var(--gold);\n    border-radius: 999px;\n    padding: 6px 14px;\n    font-size: 13px;\n    font-weight: 800;\n    color: var(--gold);\n    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);\n    margin-bottom: 10px;\n  }\n\n  .pet-avatar-wrap {\n    position: relative;\n    display: inline-flex;\n    flex-direction: column;\n    align-items: center;\n    margin: 2px 0 8px;\n  }\n\n  .pet-avatar {\n    font-size: 64px;\n    line-height: 1.05;\n    filter: drop-shadow(0 8px 16px rgba(79, 209, 255, 0.35));\n    transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);\n    user-select: none;\n  }\n\n  .pet-avatar.happy {\n    transform: scale(1.18) rotate(-6deg);\n  }\n\n  .pet-avatar.sad {\n    transform: scale(0.9) rotate(6deg);\n  }\n\n  .pet-mood-text {\n    font-size: 12px;\n    font-weight: 700;\n    color: var(--accent);\n    margin-top: 4px;\n  }\n\n  .pet-meters {\n    display: grid;\n    grid-template-columns: 1fr 1fr;\n    gap: 10px;\n    margin-top: 8px;\n    position: relative;\n    z-index: 2;\n  }\n\n  .meter-box {\n    background: rgba(8, 18, 36, 0.65);\n    border: 1px solid rgba(145, 206, 255, 0.18);\n    border-radius: 11px;\n    padding: 6px 8px;\n    text-align: left;\n  }\n\n  .meter-label {\n    font-size: 10px;\n    color: var(--muted);\n    display: flex;\n    justify-content: space-between;\n    margin-bottom: 4px;\n    font-weight: 700;\n  }\n\n  .meter-track {\n    height: 7px;\n    border-radius: 99px;\n    background: rgba(255, 255, 255, 0.1);\n    overflow: hidden;\n  }\n\n  .meter-fill {\n    height: 100%;\n    transition: width 0.2s ease;\n  }\n\n  .pet-food-tray {\n    display: grid;\n    grid-template-columns: repeat(4, 1fr);\n    gap: 8px;\n    margin: 10px 0 12px;\n  }\n\n  .food-btn {\n    background: linear-gradient(155deg, #1b355e, #122442);\n    border: 1px solid rgba(145, 206, 255, 0.28);\n    border-radius: 14px;\n    padding: 9px 4px;\n    color: var(--text);\n    cursor: pointer;\n    display: flex;\n    flex-direction: column;\n    align-items: center;\n    gap: 3px;\n    transition: transform 0.1s ease, border-color 0.15s ease;\n  }\n\n  .food-btn:active {\n    transform: scale(0.93);\n  }\n\n  .food-icon {\n    font-size: 28px;\n    line-height: 1.1;\n  }\n\n  .food-name {\n    font-size: 10px;\n    font-weight: 700;\n    color: var(--muted);\n  }\n\n  /* =========================================================\n     GAME 2: CIRCUIT PULSE\n     ========================================================= */\n  .pulse-arena {\n    display: grid;\n    grid-template-columns: repeat(4, 1fr);\n    gap: 9px;\n    margin: 12px 0;\n    padding: 12px;\n    border-radius: 18px;\n    background: linear-gradient(160deg, #0d1d38, #081224);\n    border: 1px solid rgba(79, 209, 255, 0.25);\n  }\n\n  .pulse-cell {\n    aspect-ratio: 1;\n    border-radius: 14px;\n    border: 2px solid rgba(145, 206, 255, 0.16);\n    background: linear-gradient(145deg, #162b4d, #0f1f3a);\n    display: flex;\n    flex-direction: column;\n    align-items: center;\n    justify-content: center;\n    font-size: 24px;\n    cursor: pointer;\n    user-select: none;\n    transition: transform 0.08s ease, border-color 0.12s ease, box-shadow 0.12s ease;\n  }\n\n  .pulse-cell:active { transform: scale(0.93); }\n\n  .pulse-cell.signal {\n    border-color: var(--accent);\n    background: radial-gradient(circle at 50% 40%, rgba(79, 209, 255, 0.45), rgba(20, 47, 84, 0.95));\n    box-shadow: 0 0 16px rgba(79, 209, 255, 0.45);\n    animation: popCell 0.16s ease;\n  }\n\n  .pulse-cell.golden {\n    border-color: var(--gold);\n    background: radial-gradient(circle at 50% 40%, rgba(255, 212, 102, 0.5), rgba(68, 54, 24, 0.95));\n    box-shadow: 0 0 18px rgba(255, 212, 102, 0.55);\n    animation: popCell 0.16s ease;\n  }\n\n  .pulse-cell.noise {\n    border-color: var(--danger);\n    background: radial-gradient(circle at 50% 40%, rgba(255, 118, 118, 0.45), rgba(66, 24, 38, 0.95));\n    box-shadow: 0 0 15px rgba(255, 118, 118, 0.4);\n  }\n\n  @keyframes popCell {\n    0% { transform: scale(0.86); }\n    70% { transform: scale(1.05); }\n    100% { transform: scale(1); }\n  }\n\n  /* =========================================================\n     GAME 3: GRID LOAD BALANCER\n     ========================================================= */\n  .nodes-grid {\n    display: grid;\n    grid-template-columns: repeat(3, 1fr);\n    gap: 8px;\n    margin-bottom: 10px;\n  }\n\n  .node-card {\n    background: var(--bg-elev);\n    border: 1px solid var(--border);\n    border-radius: 14px;\n    padding: 10px 8px;\n    text-align: center;\n    cursor: pointer;\n  }\n\n  .node-card.selected {\n    border-color: var(--gold);\n    background: rgba(255, 212, 102, 0.14);\n  }\n\n  .node-card.overload {\n    border-color: var(--danger);\n    background: rgba(255, 118, 118, 0.18);\n  }\n\n  .node-load {\n    font-size: 18px;\n    font-weight: 800;\n    margin: 4px 0;\n  }\n\n  .node-bar {\n    height: 6px;\n    border-radius: 99px;\n    background: rgba(255, 255, 255, 0.1);\n    overflow: hidden;\n    margin-bottom: 6px;\n  }\n\n  .node-bar > div {\n    height: 100%;\n    transition: width 0.2s ease, background 0.2s ease;\n  }\n\n  /* =========================================================\n     GAME 4: MEMORY MATCH\n     ========================================================= */\n  .memory-board {\n    display: grid;\n    grid-template-columns: repeat(4, 1fr);\n    gap: 9px;\n    margin: 14px 0;\n  }\n\n  .memory-card {\n    aspect-ratio: 1;\n    border: 2px solid rgba(145, 206, 255, 0.35);\n    border-radius: 14px;\n    background: linear-gradient(145deg, #1d3966, #132647);\n    font-size: 26px;\n    box-shadow: 0 4px 0 #0b172e;\n    cursor: pointer;\n    color: var(--text);\n  }\n\n  .memory-card.open, .memory-card.matched {\n    background: linear-gradient(145deg, #ffe8a3, #f3c45c);\n    border-color: #fff3c9;\n    color: #1c180c;\n  }\n\n  .memory-card.matched {\n    opacity: 0.55;\n    cursor: default;\n  }\n\n  .empty-game {\n    grid-column: 1 / -1;\n    text-align: center;\n    color: var(--muted);\n    padding: 25px 8px;\n  }\n\n  /* =========================================================\n     GAME 5: LASER PIPE ROTATOR\n     ========================================================= */\n  .pipe-grid {\n    display: grid;\n    grid-template-columns: repeat(4, 1fr);\n    gap: 8px;\n    margin: 12px 0;\n    padding: 12px;\n    border-radius: 18px;\n    background: #0b172e;\n    border: 1px solid rgba(79, 209, 255, 0.25);\n  }\n\n  .pipe-tile {\n    aspect-ratio: 1;\n    border-radius: 13px;\n    background: #162b4d;\n    border: 2px solid rgba(145, 206, 255, 0.22);\n    display: flex;\n    align-items: center;\n    justify-content: center;\n    cursor: pointer;\n    position: relative;\n    transition: border-color 0.15s ease, background 0.15s ease;\n  }\n\n  .pipe-tile.lit {\n    border-color: var(--accent);\n    background: rgba(79, 209, 255, 0.2);\n    box-shadow: inset 0 0 12px rgba(79, 209, 255, 0.3);\n  }\n\n  .pipe-tile.start { border-color: var(--ok); }\n  .pipe-tile.end.lit {\n    border-color: var(--gold);\n    background: rgba(255, 212, 102, 0.25);\n    box-shadow: 0 0 15px rgba(255, 212, 102, 0.45);\n  }\n\n  .pipe-svg {\n    width: 78%;\n    height: 78%;\n    transition: transform 0.16s ease;\n  }\n\n  .pipe-badge {\n    position: absolute;\n    top: 3px;\n    left: 5px;\n    font-size: 9px;\n    font-weight: 800;\n    color: var(--gold);\n  }\n\n  /* =========================================================\n     GAME 6: CODE BREAKER / SEQUENCE SIMON\n     ========================================================= */\n  .simon-grid {\n    display: grid;\n    grid-template-columns: repeat(2, 1fr);\n    gap: 10px;\n    margin: 14px 0;\n  }\n\n  .simon-pad {\n    height: 80px;\n    border-radius: 16px;\n    border: 2px solid rgba(255, 255, 255, 0.18);\n    font-size: 13px;\n    font-weight: 800;\n    color: #fff;\n    cursor: pointer;\n    display: flex;\n    flex-direction: column;\n    align-items: center;\n    justify-content: center;\n    gap: 4px;\n    opacity: 0.72;\n    transition: transform 0.1s ease, opacity 0.12s ease, box-shadow 0.12s ease;\n  }\n\n  .simon-pad:active { transform: scale(0.96); }\n  .simon-pad.lit {\n    opacity: 1;\n    transform: scale(1.03);\n  }\n\n  .pad-0 { background: linear-gradient(145deg, #1d7a5f, #135240); }\n  .pad-0.lit { box-shadow: 0 0 22px #5ef2be; border-color: #bbf7d0; }\n\n  .pad-1 { background: linear-gradient(145deg, #2563eb, #1d4ed8); }\n  .pad-1.lit { box-shadow: 0 0 22px #60a5fa; border-color: #bfdbfe; }\n\n  .pad-2 { background: linear-gradient(145deg, #d97706, #92400e); }\n  .pad-2.lit { box-shadow: 0 0 22px #fcd34d; border-color: #fef08a; }\n\n  .pad-3 { background: linear-gradient(145deg, #dc2626, #991b1b); }\n  .pad-3.lit { box-shadow: 0 0 22px #f87171; border-color: #fecaca; }\n\n  /* =========================================================\n     ADVENT CALENDAR (Адвент-календарь 20.12 — 12.01 / 24 дня)\n     ========================================================= */\n  .advent-hero {\n    background: linear-gradient(135deg, rgba(79, 209, 255, 0.18), rgba(255, 212, 102, 0.15));\n    border: 1px solid rgba(145, 206, 255, 0.34);\n    border-radius: 16px;\n    padding: 12px;\n    margin-bottom: 12px;\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    gap: 10px;\n  }\n\n  .advent-grid {\n    display: grid;\n    grid-template-columns: repeat(4, 1fr);\n    gap: 8px;\n    margin-top: 10px;\n  }\n\n  .advent-door {\n    aspect-ratio: 1 / 1.05;\n    border-radius: 14px;\n    border: 1px solid rgba(145, 206, 255, 0.28);\n    background: linear-gradient(155deg, #1b355e, #122442);\n    color: var(--text);\n    display: flex;\n    flex-direction: column;\n    align-items: center;\n    justify-content: center;\n    padding: 4px;\n    cursor: pointer;\n    position: relative;\n    transition: transform 0.12s ease, border-color 0.15s ease;\n  }\n\n  .advent-door:active { transform: scale(0.95); }\n\n  .advent-door.available {\n    border: 2px solid var(--gold);\n    background: linear-gradient(145deg, #334a6e, #1e355c);\n    box-shadow: 0 0 14px rgba(255, 212, 102, 0.32);\n    animation: doorGlow 1.6s infinite alternate;\n  }\n\n  @keyframes doorGlow {\n    from { box-shadow: 0 0 6px rgba(255, 212, 102, 0.2); }\n    to { box-shadow: 0 0 16px rgba(255, 212, 102, 0.5); }\n  }\n\n  .advent-door.opened {\n    border-color: var(--accent);\n    background: linear-gradient(145deg, #1a3f66, #122a47);\n  }\n\n  .advent-door.locked {\n    opacity: 0.56;\n    cursor: pointer;\n  }\n\n  .door-num {\n    font-size: 14px;\n    font-weight: 800;\n  }\n\n  .door-date {\n    font-size: 9px;\n    color: var(--muted);\n    margin-top: 1px;\n  }\n\n  .door-icon {\n    font-size: 18px;\n    margin-top: 3px;\n  }\n\n  .inventory-grid {\n    display: grid;\n    grid-template-columns: repeat(2, 1fr);\n    gap: 8px;\n    margin-top: 10px;\n  }\n\n  .inv-item {\n    background: var(--bg-elev);\n    border: 1px solid var(--border);\n    border-radius: 13px;\n    padding: 9px 10px;\n    display: flex;\n    align-items: center;\n    gap: 9px;\n  }\n\n  .inv-icon {\n    font-size: 24px;\n    flex-shrink: 0;\n  }\n\n  .inv-title {\n    font-size: 12px;\n    font-weight: 700;\n    color: var(--text);\n  }\n\n  .inv-rarity {\n    font-size: 10px;\n    color: var(--gold);\n  }\n\n  /* Prizes & Leaderboard */\n  .prize-list {\n    display: flex;\n    flex-direction: column;\n    gap: 8px;\n  }\n\n  .prize-item {\n    display: flex;\n    align-items: flex-start;\n    gap: 10px;\n    background: var(--bg-elev);\n    border: 1px solid var(--border);\n    border-radius: 14px;\n    padding: 10px 12px;\n  }\n\n  .prize-medal {\n    font-size: 20px;\n    line-height: 1.2;\n  }\n\n  .prize-place {\n    font-size: 12px;\n    font-weight: 700;\n    color: var(--gold);\n  }\n\n  .prize-title {\n    font-size: 13px;\n    font-weight: 700;\n    margin-top: 1px;\n  }\n\n  .prize-note {\n    font-size: 12px;\n    color: var(--muted);\n    margin-top: 2px;\n  }\n\n  .lb-row {\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    gap: 10px;\n    background: var(--bg-elev);\n    border: 1px solid var(--border);\n    border-radius: 12px;\n    padding: 10px 12px;\n    margin-bottom: 8px;\n  }\n\n  .lb-row.me {\n    border-color: var(--accent);\n    background: rgba(79, 209, 255, 0.14);\n  }\n\n  .lb-left {\n    display: flex;\n    align-items: center;\n    gap: 10px;\n    min-width: 0;\n  }\n\n  .lb-rank {\n    width: 24px;\n    text-align: center;\n    font-weight: 800;\n    font-size: 13px;\n  }\n\n  .lb-name {\n    font-size: 13px;\n    font-weight: 700;\n    white-space: nowrap;\n    overflow: hidden;\n    text-overflow: ellipsis;\n  }\n\n  .lb-sub {\n    font-size: 11px;\n    color: var(--muted);\n  }\n\n  .lb-pts {\n    font-size: 14px;\n    font-weight: 800;\n    color: var(--gold);\n    white-space: nowrap;\n  }\n\n  /* Bottom standalone Games Tab Bar (4 tabs) */\n  .bottom-bar {\n    position: fixed;\n    left: 50%;\n    bottom: 12px;\n    transform: translateX(-50%);\n    width: calc(100% - 24px);\n    max-width: 516px;\n    background: rgba(15, 30, 56, 0.95);\n    backdrop-filter: blur(16px);\n    border: 1px solid var(--border);\n    border-radius: 20px;\n    padding: 6px;\n    display: grid;\n    grid-template-columns: repeat(4, 1fr);\n    gap: 5px;\n    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);\n    z-index: 10;\n  }\n\n  .nav-btn {\n    border: none;\n    background: transparent;\n    color: var(--muted);\n    border-radius: 14px;\n    padding: 8px 2px;\n    font-size: 11px;\n    font-weight: 700;\n    cursor: pointer;\n    display: flex;\n    flex-direction: column;\n    align-items: center;\n    gap: 2px;\n  }\n\n  .nav-btn.active {\n    background: linear-gradient(135deg, rgba(79, 209, 255, .24), rgba(255, 212, 102, .18));\n    color: var(--text);\n    border: 1px solid rgba(79, 209, 255, 0.34);\n  }\n\n  /* Modal / Toast */\n  .toast {\n    position: fixed;\n    top: 22px;\n    left: 50%;\n    transform: translateX(-50%) translateY(-90px);\n    background: var(--bg-card-2);\n    color: var(--text);\n    border: 1px solid var(--accent);\n    border-radius: 12px;\n    padding: 10px 14px;\n    font-size: 13px;\n    font-weight: 600;\n    z-index: 40;\n    opacity: 0;\n    transition: all 0.25s ease;\n    box-shadow: var(--shadow);\n    max-width: 92vw;\n    text-align: center;\n  }\n\n  .toast.show {\n    opacity: 1;\n    transform: translateX(-50%) translateY(0);\n  }\n\n  .modal-backdrop {\n    position: fixed;\n    inset: 0;\n    background: rgba(4, 10, 24, 0.78);\n    backdrop-filter: blur(6px);\n    display: none;\n    align-items: center;\n    justify-content: center;\n    padding: 16px;\n    z-index: 30;\n  }\n\n  .modal-backdrop.open {\n    display: flex;\n  }\n\n  .modal-box {\n    width: 100%;\n    max-width: 420px;\n    background: var(--bg-card);\n    border: 1px solid var(--border);\n    border-radius: var(--radius);\n    padding: 18px;\n    box-shadow: var(--shadow);\n  }\n\n  .reward-showcase {\n    text-align: center;\n    padding: 14px 10px;\n    border-radius: 16px;\n    background: linear-gradient(145deg, rgba(79, 209, 255, 0.14), rgba(255, 212, 102, 0.12));\n    border: 1px solid rgba(145, 206, 255, 0.32);\n    margin: 12px 0;\n  }\n\n  .reward-big-icon {\n    font-size: 46px;\n    line-height: 1.1;\n    margin-bottom: 6px;\n  }\n\n  .reward-item-name {\n    font-size: 16px;\n    font-weight: 800;\n    color: var(--gold);\n  }\n\n  .reward-item-rarity {\n    display: inline-block;\n    font-size: 10px;\n    font-weight: 700;\n    text-transform: uppercase;\n    padding: 3px 8px;\n    border-radius: 999px;\n    background: rgba(79, 209, 255, 0.2);\n    color: var(--accent);\n    margin: 6px 0;\n  }\n\n  .reward-prediction {\n    font-size: 13px;\n    line-height: 1.45;\n    color: var(--text);\n    background: rgba(8, 18, 36, 0.65);\n    border-radius: 12px;\n    padding: 10px 12px;\n    margin-top: 8px;\n    border-left: 3px solid var(--gold);\n    text-align: left;\n  }\n\n  input, select, textarea {\n    width: 100%;\n    background: var(--bg-elev);\n    border: 1px solid var(--border);\n    border-radius: 12px;\n    padding: 10px 12px;\n    color: var(--text);\n    font-size: 13px;\n    margin-bottom: 10px;\n    font-family: inherit;\n  }\n\n  .code-box {\n    background: #060e1d;\n    border: 1px solid rgba(79, 209, 255, 0.25);\n    border-radius: 12px;\n    padding: 10px 12px;\n    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;\n    font-size: 11px;\n    color: #cde8ff;\n    white-space: pre-wrap;\n    word-break: break-word;\n    max-height: 220px;\n    overflow-y: auto;\n    margin: 8px 0 10px;\n  }\n\n  .sync-status {\n    font-size: 11px;\n    color: var(--muted);\n    margin-top: 6px;\n  }\n\n  .exit-row { display: none; margin: 0 0 10px; }\n  .exit-btn {\n    display: inline-flex; align-items: center; gap: 6px;\n    padding: 9px 16px; border-radius: 999px;\n    border: 1px solid var(--border);\n    background: var(--bg-card-2); color: var(--text);\n    font-size: 13px; font-weight: 700; font-family: inherit; cursor: pointer;\n  }\n  .exit-btn:active { transform: scale(0.96); }\n<\/style>\n<\/head>\n<body>\n<canvas id=\"snowCanvas\"><\/canvas>\n\n<!-- Festive Garland -->\n<div class=\"garland-bar\">\n  <span class=\"bulb\"><\/span><span class=\"bulb\"><\/span><span class=\"bulb\"><\/span><span class=\"bulb\"><\/span>\n  <span class=\"bulb\"><\/span><span class=\"bulb\"><\/span><span class=\"bulb\"><\/span><span class=\"bulb\"><\/span>\n  <span class=\"bulb\"><\/span><span class=\"bulb\"><\/span><span class=\"bulb\"><\/span><span class=\"bulb\"><\/span>\n  <span class=\"bulb\"><\/span><span class=\"bulb\"><\/span><span class=\"bulb\"><\/span><span class=\"bulb\"><\/span>\n<\/div>\n\n<div id=\"toast\" class=\"toast\"><\/div>\n\n<div class=\"app\">\n  <div class=\"exit-row\" id=\"exitRow\"><button type=\"button\" class=\"exit-btn\" onclick=\"exitToJournal()\">‹ В журнал<\/button><\/div>\n  <!-- Top Bar -->\n  <div class=\"topbar\">\n    <div>\n      <div class=\"brand-title\">❄️ Игры 86РТК <span id=\"equippedBadge\" title=\"Выбранный цифровой артефакт\"><\/span><\/div>\n      <div class=\"brand-sub\">Новогодний сезон • 20.12 — 20.01 • Без лимитов<\/div>\n    <\/div>\n    <div class=\"player-pill\" onclick=\"openProfileModal()\">\n      <span class=\"player-dot\"><\/span>\n      <span id=\"playerNameLabel\">Игрок 86РТК<\/span>\n      <span>✏️<\/span>\n    <\/div>\n  <\/div>\n\n  <!-- Season Status Banner -->\n  <div class=\"season-banner\">\n    <div class=\"season-top\">\n      <span id=\"seasonBadge\" class=\"badge-mode mode-warmup\">Разминка<\/span>\n      <span id=\"seasonCountdown\" class=\"season-dates\">20.12.2026 – 20.01.2027<\/span>\n    <\/div>\n    <div id=\"seasonDesc\" class=\"season-text\">\n      Очки начисляются без ограничений по раундам и дням. С 20.12 по 20.01 идёт новогодний зачёт за 3 призовых места.\n    <\/div>\n  <\/div>\n\n  <!-- Player Summary Strip -->\n  <div class=\"stats-grid\">\n    <div class=\"stat-box\">\n      <div id=\"statSeasonPts\" class=\"stat-val accent\">0<\/div>\n      <div class=\"stat-lbl\">Очки сезона<\/div>\n    <\/div>\n    <div class=\"stat-box\">\n      <div id=\"statTodayPts\" class=\"stat-val mint\">0<\/div>\n      <div class=\"stat-lbl\">Набрано сегодня<\/div>\n    <\/div>\n    <div class=\"stat-box\">\n      <div id=\"statAdventCount\" class=\"stat-val\">0 / 24<\/div>\n      <div class=\"stat-lbl\">Адвент-трофеи<\/div>\n    <\/div>\n  <\/div>\n\n  <!-- PANEL 1: MINI-GAMES -->\n  <div id=\"panel-games\" class=\"panel active\">\n    <div class=\"game-picker\">\n      <button id=\"chipPet\" class=\"game-chip active\" onclick=\"switchGame('pet')\">\n        <span class=\"game-chip-name\">🐧 Покорми Пингви-бота<\/span>\n        <span class=\"game-chip-tag\">Новогодний кибер-питомец<\/span>\n      <\/button>\n      <button id=\"chipPulse\" class=\"game-chip\" onclick=\"switchGame('pulse')\">\n        <span class=\"game-chip-name\">⚡ Охота за импульсом<\/span>\n        <span class=\"game-chip-tag\">Реакция и комбо<\/span>\n      <\/button>\n      <button id=\"chipPipe\" class=\"game-chip\" onclick=\"switchGame('pipe')\">\n        <span class=\"game-chip-name\">🔌 Сборка шины<\/span>\n        <span class=\"game-chip-tag\">Соедини сигнал IN → OUT<\/span>\n      <\/button>\n      <button id=\"chipSimon\" class=\"game-chip\" onclick=\"switchGame('simon')\">\n        <span class=\"game-chip-name\">🔐 Код доступа<\/span>\n        <span class=\"game-chip-tag\">Повтори комбинацию<\/span>\n      <\/button>\n      <button id=\"chipGrid\" class=\"game-chip\" onclick=\"switchGame('grid')\">\n        <span class=\"game-chip-name\">🎛️ Баланс сети<\/span>\n        <span class=\"game-chip-tag\">Удержи 25%–80%<\/span>\n      <\/button>\n      <button id=\"chipMemory\" class=\"game-chip\" onclick=\"switchGame('memory')\">\n        <span class=\"game-chip-name\">❄️ Матрица пар<\/span>\n        <span class=\"game-chip-tag\">Найди дубли за 40с<\/span>\n      <\/button>\n    <\/div>\n\n    <!-- GAME 1: FEED THE CYBER-PET (Пингви-бот Снежок-86) -->\n    <div id=\"game-pet\" class=\"card\">\n      <div class=\"card-title\">\n        <span>🐧 Покорми Пингви-бота<\/span>\n        <span id=\"petScore\" style=\"color: var(--gold);\">0 оч.<\/span>\n      <\/div>\n      <p class=\"card-desc\">\n        Знакомься: это <b>Снежок-86<\/b> — крио-пингвин на квантовой батарее! Он обожает <b>🔋 Энерго-рыбок<\/b>, <b>❄️ Крио-леденцы<\/b>, <b>🍊 Нано-мандарины<\/b> и <b>⚡ Искро-креветки<\/b>. Выбирай то, что он просит в облачке, чтобы набивать серию!\n      <\/p>\n      <div class=\"hud-bar\">\n        <span>⏱ Время: <b id=\"petTime\">40<\/b>с<\/span>\n        <span>🍽️ Порций: <b id=\"petFedCount\">0<\/b><\/span>\n        <span>🔥 Серия: <b id=\"petStreak\">x1<\/b><\/span>\n      <\/div>\n\n      <div class=\"pet-stage\">\n        <div class=\"pet-snowdrift\"><\/div>\n        <div class=\"pet-craving-bubble\">\n          <span>Хочу:<\/span>\n          <span id=\"petCravingDisplay\">🔋 Энерго-рыбку<\/span>\n        <\/div>\n        <div class=\"pet-avatar-wrap\">\n          <div id=\"petAvatar\" class=\"pet-avatar\">🐧<\/div>\n          <div id=\"petMoodText\" class=\"pet-mood-text\">Нажми «Начать кормление», Снежок проголодался!<\/div>\n        <\/div>\n        <div class=\"pet-meters\">\n          <div class=\"meter-box\">\n            <div class=\"meter-label\"><span>Сытость<\/span><span id=\"petHungerVal\">50%<\/span><\/div>\n            <div class=\"meter-track\"><div id=\"petHungerBar\" class=\"meter-fill\" style=\"width: 50%; background: var(--accent);\"><\/div><\/div>\n          <\/div>\n          <div class=\"meter-box\">\n            <div class=\"meter-label\"><span>Настроение<\/span><span id=\"petJoyVal\">60%<\/span><\/div>\n            <div class=\"meter-track\"><div id=\"petJoyBar\" class=\"meter-fill\" style=\"width: 60%; background: var(--gold);\"><\/div><\/div>\n          <\/div>\n        <\/div>\n      <\/div>\n\n      <div class=\"pet-food-tray\">\n        <button class=\"food-btn\" onclick=\"feedPet(0)\">\n          <span class=\"food-icon\">🔋<\/span>\n          <span class=\"food-name\">Энерго-рыбка<\/span>\n        <\/button>\n        <button class=\"food-btn\" onclick=\"feedPet(1)\">\n          <span class=\"food-icon\">❄️<\/span>\n          <span class=\"food-name\">Крио-леденец<\/span>\n        <\/button>\n        <button class=\"food-btn\" onclick=\"feedPet(2)\">\n          <span class=\"food-icon\">🍊<\/span>\n          <span class=\"food-name\">Нано-мандарин<\/span>\n        <\/button>\n        <button class=\"food-btn\" onclick=\"feedPet(3)\">\n          <span class=\"food-icon\">⚡<\/span>\n          <span class=\"food-name\">Искро-креветка<\/span>\n        <\/button>\n      <\/div>\n\n      <div class=\"row-actions\">\n        <button id=\"petStartBtn\" class=\"btn\" onclick=\"startPetGame()\">Начать кормление<\/button>\n        <button class=\"btn btn-secondary btn-sm\" onclick=\"finishPetGame()\">Завершить<\/button>\n      <\/div>\n    <\/div>\n\n    <!-- GAME 2: CIRCUIT PULSE -->\n    <div id=\"game-pulse\" class=\"card\" style=\"display: none;\">\n      <div class=\"card-title\">\n        <span>⚡ Охота за импульсом<\/span>\n        <span id=\"pulseScore\" style=\"color: var(--gold);\">0 оч.<\/span>\n      <\/div>\n      <p class=\"card-desc\">\n        Нажимай на активные синие импульсы (<b>⚡<\/b>) и золотые кристаллы (<b>💎 +45<\/b>). Избегай красных помех (<b>💥 −25<\/b>)! Серия попаданий умножает очки.\n      <\/p>\n      <div class=\"hud-bar\">\n        <span>⏱ Время: <b id=\"pulseTime\">30<\/b>с<\/span>\n        <span>🔥 Комбо: <b id=\"pulseCombo\">x1<\/b><\/span>\n        <span>🎯 Попаданий: <b id=\"pulseHits\">0<\/b><\/span>\n      <\/div>\n      <div id=\"pulseArena\" class=\"pulse-arena\"><\/div>\n      <div class=\"row-actions\">\n        <button id=\"pulseStartBtn\" class=\"btn\" onclick=\"startPulseGame()\">Старт раунда<\/button>\n        <button class=\"btn btn-secondary btn-sm\" onclick=\"finishPulseGame()\">Завершить<\/button>\n      <\/div>\n    <\/div>\n\n    <!-- GAME 3: LASER PIPE ROTATOR -->\n    <div id=\"game-pipe\" class=\"card\" style=\"display: none;\">\n      <div class=\"card-title\">\n        <span>🔌 Сборка шины данных<\/span>\n        <span id=\"pipeScore\" style=\"color: var(--gold);\">0 оч.<\/span>\n      <\/div>\n      <p class=\"card-desc\">\n        Нажимай на ячейки, чтобы поворачивать дорожки и провести сигнал от <b>IN<\/b> (верхний левый угол) до <b>OUT<\/b> (нижний правый). За каждую собранную схему начисляются очки и +6 секунд!\n      <\/p>\n      <div class=\"hud-bar\">\n        <span>⏱ Время: <b id=\"pipeTime\">50<\/b>с<\/span>\n        <span>🧩 Схем собрано: <b id=\"pipeSolved\">0<\/b><\/span>\n        <span>🔄 Ходов: <b id=\"pipeMoves\">0<\/b><\/span>\n      <\/div>\n      <div id=\"pipeGrid\" class=\"pipe-grid\"><\/div>\n      <div class=\"row-actions\">\n        <button id=\"pipeStartBtn\" class=\"btn\" onclick=\"startPipeGame()\">Старт схемы<\/button>\n        <button class=\"btn btn-secondary btn-sm\" onclick=\"generatePipeBoard()\">Новая схема<\/button>\n      <\/div>\n    <\/div>\n\n    <!-- GAME 4: SIMON CODE BREAKER -->\n    <div id=\"game-simon\" class=\"card\" style=\"display: none;\">\n      <div class=\"card-title\">\n        <span>🔐 Код доступа 86РТК<\/span>\n        <span id=\"simonScore\" style=\"color: var(--gold);\">0 оч.<\/span>\n      <\/div>\n      <p class=\"card-desc\">\n        Запомни последовательность загорающихся модулей и повтори её без ошибок. С каждым уровнем цепочка становится длиннее, а награда выше!\n      <\/p>\n      <div class=\"hud-bar\">\n        <span>📶 Уровень: <b id=\"simonLevel\">1<\/b><\/span>\n        <span>📟 Статус: <b id=\"simonStatus\">Готов<\/b><\/span>\n        <span>🏆 Рекорд: <b id=\"simonBest\">0<\/b><\/span>\n      <\/div>\n      <div class=\"simon-grid\">\n        <button class=\"simon-pad pad-0\" id=\"pad0\" onclick=\"pressSimonPad(0)\"><span>🟢<\/span><span>КАНАЛ A<\/span><\/button>\n        <button class=\"simon-pad pad-1\" id=\"pad1\" onclick=\"pressSimonPad(1)\"><span>🔵<\/span><span>КАНАЛ B<\/span><\/button>\n        <button class=\"simon-pad pad-2\" id=\"pad2\" onclick=\"pressSimonPad(2)\"><span>🟡<\/span><span>КАНАЛ C<\/span><\/button>\n        <button class=\"simon-pad pad-3\" id=\"pad3\" onclick=\"pressSimonPad(3)\"><span>🔴<\/span><span>КАНАЛ D<\/span><\/button>\n      <\/div>\n      <div class=\"row-actions\">\n        <button id=\"simonStartBtn\" class=\"btn\" onclick=\"startSimonGame()\">Запустить взлом<\/button>\n        <button class=\"btn btn-secondary btn-sm\" onclick=\"finishSimonGame(true)\">Забрать очки<\/button>\n      <\/div>\n    <\/div>\n\n    <!-- GAME 5: GRID LOAD BALANCER -->\n    <div id=\"game-grid\" class=\"card\" style=\"display: none;\">\n      <div class=\"card-title\">\n        <span>🎛️ Балансировка нагрузки<\/span>\n        <span id=\"gridRoundScore\" style=\"color: var(--gold);\">0 оч.<\/span>\n      <\/div>\n      <p class=\"card-desc\">\n        Удерживай нагрузку узлов в диапазоне <b>25%–80%<\/b>. Выбери узел и перекинь часть нагрузки на более свободный узел (не допускай перегрузки 100%+).\n      <\/p>\n      <div class=\"hud-bar\">\n        <span>⏱ Время: <b id=\"gridTime\">35<\/b>с<\/span>\n        <span>✅ Стабильных сек: <b id=\"gridStable\">0<\/b><\/span>\n        <span>🔥 Сбоев: <b id=\"gridTrips\">0<\/b><\/span>\n      <\/div>\n      <div id=\"nodesGrid\" class=\"nodes-grid\"><\/div>\n      <div class=\"row-actions\" style=\"margin-bottom: 10px;\">\n        <button class=\"btn btn-secondary btn-sm\" onclick=\"transferLoad(15)\">Перекинуть 15% в выбранный<\/button>\n        <button class=\"btn btn-warn btn-sm\" onclick=\"coolSelectedNode()\">Охладить узел (-20%)<\/button>\n      <\/div>\n      <div class=\"row-actions\">\n        <button id=\"gridStartBtn\" class=\"btn\" onclick=\"startGridGame()\">Старт раунда<\/button>\n        <button class=\"btn btn-secondary btn-sm\" onclick=\"finishGridRound(true)\">Завершить и засчитать<\/button>\n      <\/div>\n    <\/div>\n\n    <!-- GAME 6: MEMORY -->\n    <div id=\"game-memory\" class=\"card\" style=\"display: none;\">\n      <div class=\"card-title\">\n        <span>❄️ Матрица пар<\/span>\n        <span id=\"memoryScore\" style=\"color:var(--gold);\">0 оч.<\/span>\n      <\/div>\n      <p class=\"card-desc\">Открой две ячейки и найди все 6 одинаковых новогодних пар за 40 секунд. Чем меньше промахов — тем выше итоговый балл.<\/p>\n      <div class=\"hud-bar\">\n        <span>⏱ Время: <b id=\"memoryTime\">40<\/b>с<\/span>\n        <span>✨ Пары: <b id=\"memoryPairs\">0/6<\/b><\/span>\n        <span>↩️ Ошибки: <b id=\"memoryMiss\">0<\/b><\/span>\n      <\/div>\n      <div id=\"memoryBoard\" class=\"memory-board\">\n        <div class=\"empty-game\">Нажми «Начать игру», чтобы разложить карточки.<\/div>\n      <\/div>\n      <div class=\"row-actions\">\n        <button id=\"memoryStartBtn\" class=\"btn\" onclick=\"startMemoryGame()\">Начать игру<\/button>\n      <\/div>\n    <\/div>\n  <\/div>\n\n  <!-- PANEL 2: ADVENT CALENDAR -->\n  <div id=\"panel-advent\" class=\"panel\">\n    <div class=\"card\">\n      <div class=\"card-title\">\n        <span>🎄 Новогодний Адвент 86РТК<\/span>\n        <span id=\"adventProgressBadge\" style=\"color: var(--gold); font-size: 13px;\">0 / 24<\/span>\n      <\/div>\n      <p class=\"card-desc\">\n        Открывай по одной ячейке каждый день (с 20 декабря по 12 января). Внутри — <b>персональное предсказание<\/b> на сессию и зиму, <b>коллекционные цифровые артефакты<\/b> для профиля и бонусы очков!\n      <\/p>\n\n      <div class=\"advent-hero\">\n        <div>\n          <div style=\"font-size: 13px; font-weight: 800; color: var(--gold);\" id=\"adventDayStatus\">Сегодня доступен день #1<\/div>\n          <div style=\"font-size: 11px; color: var(--muted); margin-top: 2px;\" id=\"adventSubStatus\">Нажми на подсвеченную ячейку, чтобы забрать награду<\/div>\n        <\/div>\n      <\/div>\n\n      <div id=\"adventGrid\" class=\"advent-grid\"><\/div>\n    <\/div>\n\n    <div class=\"card\">\n      <div class=\"card-title\">\n        <span>🎒 Коллекция цифровых предметов<\/span>\n        <span style=\"font-size: 11px; color: var(--muted);\">Нажми, чтобы надеть бейдж<\/span>\n      <\/div>\n      <p class=\"card-desc\">\n        Собранные цифровые артефакты сохраняются в твоём профиле. Любой открытый предмет можно закрепить рядом с ником в шапке.\n      <\/p>\n      <div id=\"inventoryGrid\" class=\"inventory-grid\"><\/div>\n    <\/div>\n  <\/div>\n\n  <!-- PANEL 3: LEADERBOARD & PRIZES -->\n  <div id=\"panel-rating\" class=\"panel\">\n    <div class=\"card\">\n      <div class=\"card-title\">\n        <span>🏆 Топ игроков (20.12 — 20.01)<\/span>\n        <button class=\"btn btn-secondary btn-sm\" onclick=\"syncLeaderboard()\">🔄 Обновить<\/button>\n      <\/div>\n      <p class=\"card-desc\">\n        Учитываются очки, набранные с <b>20.12.2026<\/b> по <b>20.01.2027<\/b> без лимитов, а также бонусы из адвент-календаря.\n      <\/p>\n      <div id=\"leaderboardList\"><\/div>\n      <div id=\"syncStatus\" class=\"sync-status\">Источник: Google Таблица<\/div>\n    <\/div>\n\n    <div class=\"card\">\n      <div class=\"card-title\">🎁 3 победителя — 3 приза<\/div>\n      <div class=\"prize-list\">\n        <div class=\"prize-item\">\n          <div class=\"prize-medal\">🥇<\/div>\n          <div>\n            <div class=\"prize-place\">1 место<\/div>\n            <div class=\"prize-title\">Сертификат Wildberries на 20 BYN + бонус<\/div>\n            <div class=\"prize-note\">Дополнительно: кастомный титул/бейдж или выбор темы следующего квиза.<\/div>\n          <\/div>\n        <\/div>\n        <div class=\"prize-item\">\n          <div class=\"prize-medal\">🥈<\/div>\n          <div>\n            <div class=\"prize-place\">2 место<\/div>\n            <div class=\"prize-title\">Скидка 20% на любой заказ в боте доставки<\/div>\n            <div class=\"prize-note\">Применяется на один заказ в боте доставки по согласованию с админом.<\/div>\n          <\/div>\n        <\/div>\n        <div class=\"prize-item\">\n          <div class=\"prize-medal\">🥉<\/div>\n          <div>\n            <div class=\"prize-place\">3 место<\/div>\n            <div class=\"prize-title\">Утешительный приз<\/div>\n            <div class=\"prize-note\">Памятный бонус/сувенир и почётный статус в топе группы.<\/div>\n          <\/div>\n        <\/div>\n      <\/div>\n    <\/div>\n  <\/div>\n\n  <!-- PANEL 4: RULES & GOOGLE SHEETS SETUP -->\n  <div id=\"panel-rules\" class=\"panel\">\n    <div class=\"card\">\n      <div class=\"card-title\">📜 Правила сезона<\/div>\n      <p class=\"card-desc\" style=\"margin-bottom: 8px;\">\n        • <b>Период зачёта:<\/b> с 20 декабря 2026 (00:00) по 20 января 2027 (23:59).<br>\n        • <b>Без лимитов:<\/b> никаких ограничений по очкам за партию или в день — играй сколько хочешь!<br>\n        • <b>Адвент-календарь:<\/b> 24 ежедневных сюрприза с предсказаниями, коллекционными артефактами и бонусами.<br>\n        • <b>Равенство очков:<\/b> при равенстве баллов на призовом месте выше стоит тот, кто набрал результат раньше.\n      <\/p>\n    <\/div>\n\n  <\/div>\n<\/div>\n\n<!-- Standalone Bottom Navigation Bar (4 tabs) -->\n<div class=\"bottom-bar\">\n  <button id=\"nav-games\" class=\"nav-btn active\" onclick=\"switchPanel('games')\">\n    <span>🎮<\/span>\n    <span>Игры<\/span>\n  <\/button>\n  <button id=\"nav-advent\" class=\"nav-btn\" onclick=\"switchPanel('advent')\">\n    <span>🎄<\/span>\n    <span>Адвент<\/span>\n  <\/button>\n  <button id=\"nav-rating\" class=\"nav-btn\" onclick=\"switchPanel('rating')\">\n    <span>🏆<\/span>\n    <span>Рейтинг<\/span>\n  <\/button>\n  <button id=\"nav-rules\" class=\"nav-btn\" onclick=\"switchPanel('rules')\">\n    <span>⚙️<\/span>\n    <span>Правила<\/span>\n  <\/button>\n<\/div>\n\n<!-- Profile Modal -->\n<div id=\"profileModal\" class=\"modal-backdrop\" onclick=\"if(event.target===this) closeProfileModal()\">\n  <div class=\"modal-box\">\n    <div class=\"card-title\"><span>👤 Профиль игрока<\/span><\/div>\n    <p class=\"card-desc\">Имя и ID будут отображаться в таблице лидеров при отправке очков.<\/p>\n    <label style=\"font-size: 12px; color: var(--muted); display: block; margin-bottom: 4px;\">Имя / Фамилия в 86РТК<\/label>\n    <input id=\"profileNameInput\" type=\"text\" maxlength=\"32\" placeholder=\"Например: Беляцкий Арсений\">\n    <label style=\"font-size: 12px; color: var(--muted); display: block; margin-bottom: 4px;\">Telegram ID (авто или вручную)<\/label>\n    <input id=\"profileIdInput\" type=\"text\" maxlength=\"24\" placeholder=\"Например: 5753985995\">\n    <div class=\"row-actions\">\n      <button class=\"btn btn-sm\" onclick=\"saveProfile()\">Сохранить<\/button>\n      <button class=\"btn btn-secondary btn-sm\" onclick=\"closeProfileModal()\">Отмена<\/button>\n    <\/div>\n  <\/div>\n<\/div>\n\n<!-- Advent Reward Modal -->\n<div id=\"adventModal\" class=\"modal-backdrop\" onclick=\"if(event.target===this) closeAdventModal()\">\n  <div class=\"modal-box\">\n    <div class=\"card-title\">\n      <span id=\"adventModalTitle\">🎁 День #1<\/span>\n      <span id=\"adventModalBonus\" style=\"color: var(--accent); font-size: 13px;\">+120 оч.<\/span>\n    <\/div>\n    <div class=\"reward-showcase\">\n      <div id=\"adventModalIcon\" class=\"reward-big-icon\">🔮<\/div>\n      <div id=\"adventModalItem\" class=\"reward-item-name\">Кристалл Автомата<\/div>\n      <div id=\"adventModalRarity\" class=\"reward-item-rarity\">Редкий артефакт<\/div>\n      <div id=\"adventModalPrediction\" class=\"reward-prediction\">\n        Предсказание дня загружается...\n      <\/div>\n    <\/div>\n    <div class=\"row-actions\" style=\"justify-content: space-between;\">\n      <button class=\"btn btn-sm\" id=\"adventEquipBtn\" onclick=\"equipCurrentModalItem()\">Надеть в профиль<\/button>\n      <button class=\"btn btn-secondary btn-sm\" onclick=\"closeAdventModal()\">Отлично!<\/button>\n    <\/div>\n  <\/div>\n<\/div>\n\n<script>\nconst SHEET_ID = '1AAT4qeoDWxvcNx49AJIa10j2Wv_zmQxPBh8r1VGgS8E';\nconst SHEET_GID = '435712784';\n// URL веб-приложения Apps Script (нужен только для записи очков в таблицу, см. apps_script.gs)\nconst GAS_URL = 'https://script.google.com/macros/s/AKfycbzk2x2Z8JZHnABhy6JVgY3uIzIwSp6vvXoSwCQ6VxIiBW1jeNjsExwLADbHzMVK3PFp/exec';\n\nconst SEASON_START = new Date('2026-12-20T00:00:00+03:00').getTime();\nconst SEASON_END   = new Date('2027-01-20T23:59:59+03:00').getTime();\n\nconst STORAGE_KEY = 'rtk86_games_module_v8_season';\n\nconst defaultState = {\n  playerName: 'Игрок 86РТК',\n  tgId: '',\n  seasonPoints: 0,\n  warmupPoints: 0,\n  todayPoints: 0,\n  todayKey: '',\n  openedAdventDays: [],\n  equippedItemIcon: '',\n  simonBest: 0,\n  mockBoard: []\n};\n\nfunction getTodayKey() {\n  const now = new Date();\n  const y = now.getFullYear();\n  const m = String(now.getMonth() + 1).padStart(2, '0');\n  const d = String(now.getDate()).padStart(2, '0');\n  return `${y}-${m}-${d}`;\n}\n\nfunction loadState() {\n  try {\n    const raw = localStorage.getItem(STORAGE_KEY);\n    const parsed = raw ? { ...defaultState, ...JSON.parse(raw) } : { ...defaultState };\n    const tg = window.Telegram && window.Telegram.WebApp;\n    const tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;\n    if (!parsed.tgId && tgUser && tgUser.id) {\n      parsed.tgId = String(tgUser.id);\n    }\n    let ext = null;\n    try { ext = window.parent && window.parent !== window ? window.parent.__rtkPlayer : null; } catch (e) {}\n    if (ext && ext.tgId && !parsed.tgId) parsed.tgId = String(ext.tgId);\n    if (ext && ext.name && parsed.playerName === 'Игрок 86РТК') parsed.playerName = ext.name;\n    if (parsed.playerName === 'Игрок 86РТК' && tgUser && tgUser.first_name) {\n      parsed.playerName = [tgUser.first_name, tgUser.last_name].filter(Boolean).join(' ');\n    }\n    const today = getTodayKey();\n    if (parsed.todayKey !== today) {\n      parsed.todayKey = today;\n      parsed.todayPoints = 0;\n    }\n    if (!Array.isArray(parsed.openedAdventDays)) {\n      parsed.openedAdventDays = [];\n    }\n    return parsed;\n  } catch (e) {\n    return { ...defaultState, todayKey: getTodayKey() };\n  }\n}\n\nlet state = loadState();\n\nfunction saveState() {\n  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));\n}\n\nfunction showToast(msg) {\n  const el = document.getElementById('toast');\n  el.textContent = msg;\n  el.classList.add('show');\n  clearTimeout(showToast._t);\n  showToast._t = setTimeout(() => el.classList.remove('show'), 2600);\n}\n\nfunction getSeasonStatus(nowMs = Date.now()) {\n  if (nowMs < SEASON_START) return 'warmup';\n  if (nowMs <= SEASON_END) return 'active';\n  return 'ended';\n}\n\nfunction updateSeasonBanner() {\n  const status = getSeasonStatus();\n  const badge = document.getElementById('seasonBadge');\n  const cd = document.getElementById('seasonCountdown');\n  const desc = document.getElementById('seasonDesc');\n  const now = Date.now();\n\n  if (status === 'warmup') {\n    badge.className = 'badge-mode mode-warmup';\n    badge.textContent = '❄️ Разминка до 20.12';\n    const daysLeft = Math.max(1, Math.ceil((SEASON_START - now) / (1000 * 60 * 60 * 24)));\n    cd.textContent = `Старт зачёта через ${daysLeft} дн.`;\n    desc.textContent = 'Сейчас можно тренироваться во всех 6 играх — очки разминки в рейтинг не идут. С 20.12 по 20.01 стартует зачёт за 3 призовых места, а адвент-календарь откроется 20.12.';\n  } else if (status === 'active') {\n    badge.className = 'badge-mode mode-active';\n    badge.textContent = '🎄 Сезон идёт';\n    const daysLeft = Math.max(0, Math.ceil((SEASON_END - now) / (1000 * 60 * 60 * 24)));\n    cd.textContent = `До конца: ${daysLeft} дн.`;\n    desc.textContent = 'Турнир активен, лимиты отключены! Корми Пингви-бота, проходи мини-игры и открывай адвент.';\n  } else {\n    badge.className = 'badge-mode mode-ended';\n    badge.textContent = 'Сезон завершён';\n    cd.textContent = 'Итоги зафиксированы';\n    desc.textContent = 'Призовой период 20.12–20.01 завершён. Новые игры работают в свободном режиме.';\n  }\n}\n\nfunction refreshHeaderStats() {\n  const today = getTodayKey();\n  if (state.todayKey !== today) {\n    state.todayKey = today;\n    state.todayPoints = 0;\n    saveState();\n  }\n  document.getElementById('playerNameLabel').textContent = state.playerName || 'Игрок 86РТК';\n  document.getElementById('equippedBadge').textContent = state.equippedItemIcon || '';\n  const inWarmup = getSeasonStatus() === 'warmup';\n  document.getElementById('statSeasonPts').textContent = (inWarmup ? state.warmupPoints : state.seasonPoints).toLocaleString('ru-RU');\n  const seasonLbl = document.getElementById('statSeasonPts').nextElementSibling;\n  if (seasonLbl) seasonLbl.textContent = inWarmup ? 'Очки разминки' : 'Очки сезона';\n  document.getElementById('statTodayPts').textContent = state.todayPoints.toLocaleString('ru-RU');\n  document.getElementById('statAdventCount').textContent = `${state.openedAdventDays.length} / 24`;\n}\n\nfunction switchPanel(name) {\n  ['games', 'advent', 'rating', 'rules'].forEach(p => {\n    document.getElementById(`panel-${p}`).classList.toggle('active', p === name);\n    document.getElementById(`nav-${p}`).classList.toggle('active', p === name);\n  });\n  if (name === 'advent') {\n    renderAdventCalendar();\n  }\n  if (name === 'rating') {\n    renderLeaderboard();\n    syncLeaderboard();\n  }\n}\n\nfunction switchGame(gameKey) {\n  ['pet', 'pulse', 'pipe', 'simon', 'grid', 'memory'].forEach(key => {\n    const chip = document.getElementById('chip' + key.charAt(0).toUpperCase() + key.slice(1));\n    const panel = document.getElementById('game-' + key);\n    if (chip) chip.classList.toggle('active', key === gameKey);\n    if (panel) panel.style.display = key === gameKey ? 'block' : 'none';\n  });\n}\n\n/* Profile modal */\nfunction openProfileModal() {\n  document.getElementById('profileNameInput').value = state.playerName || '';\n  document.getElementById('profileIdInput').value = state.tgId || '';\n  document.getElementById('profileModal').classList.add('open');\n}\n\nfunction closeProfileModal() {\n  document.getElementById('profileModal').classList.remove('open');\n}\n\nfunction saveProfile() {\n  const name = document.getElementById('profileNameInput').value.trim();\n  const id = document.getElementById('profileIdInput').value.trim();\n  state.playerName = name || 'Игрок 86РТК';\n  state.tgId = id;\n  saveState();\n  refreshHeaderStats();\n  renderLeaderboard();\n  closeProfileModal();\n  showToast('Профиль сохранён');\n}\n\n/* Points Award & Sync — WITHOUT ANY CAPS OR LIMITS */\nasync function awardPoints(rawScore, gameType) {\n  const pts = Math.max(0, Math.round(rawScore));\n  if (pts <= 0) {\n    showToast('В этом раунде 0 очков — попробуй ещё раз');\n    return;\n  }\n\n  const status = getSeasonStatus();\n  if (status === 'ended') {\n    showToast('Сезон завершён — очки не добавлены в рейтинг');\n    return;\n  }\n\n  if (status === 'warmup') {\n    // До 20.12 — только тренировка: очки не идут ни в рейтинг, ни в таблицу\n    state.warmupPoints += pts;\n    state.todayPoints += pts;\n    saveState();\n    refreshHeaderStats();\n    showToast(`+${pts} оч. — разминка, в зачёт не идёт (старт 20.12)`);\n    return;\n  }\n\n  state.todayPoints += pts;\n  state.seasonPoints += pts;\n\n  const actorKey = state.tgId || state.playerName;\n  const existing = state.mockBoard.find(x => (x.tgId && x.tgId === actorKey) || x.name === state.playerName);\n  if (existing) {\n    existing.points += pts;\n    existing.games += 1;\n    existing.updatedAt = new Date().toISOString().slice(0, 10);\n  } else {\n    state.mockBoard.push({\n      tgId: actorKey,\n      name: state.playerName,\n      points: pts,\n      games: 1,\n      updatedAt: new Date().toISOString().slice(0, 10)\n    });\n  }\n\n  saveState();\n  refreshHeaderStats();\n  renderLeaderboard();\n\n  showToast(`Зачислено +${pts} очков!`);\n\n  if (GAS_URL) {\n    try {\n      const tgInitData = (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData) || '';\n      await fetch(GAS_URL, {\n        method: 'POST',\n        mode: 'no-cors',\n        headers: { 'Content-Type': 'application/json' },\n        body: JSON.stringify({\n          action: 'add_score',\n          tg_id: state.tgId || '',\n          player_name: state.playerName,\n          game_type: gameType,\n          points: pts,\n          session_id: `${gameType}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,\n          init_data: tgInitData\n        })\n      });\n    } catch (err) {\n      console.warn('GAS sync error:', err);\n    }\n  }\n}\n\nfunction renderLeaderboard() {\n  const container = document.getElementById('leaderboardList');\n  const sorted = [...state.mockBoard].sort((a, b) => b.points - a.points);\n  const medals = ['🥇', '🥈', '🥉'];\n\n  if (!sorted.length) {\n    container.innerHTML = '<div style=\"font-size:12px;color:var(--muted);padding:8px 0;\">Пока нет результатов — стань первым!<\/div>';\n    return;\n  }\n  container.innerHTML = sorted.slice(0, 15).map((row, idx) => {\n    const isMe = row.name === state.playerName || (state.tgId && row.tgId === state.tgId);\n    const rankIcon = medals[idx] || `#${idx + 1}`;\n    const badge = isMe && state.equippedItemIcon ? ` ${state.equippedItemIcon}` : '';\n    return `\n      <div class=\"lb-row ${isMe ? 'me' : ''}\">\n        <div class=\"lb-left\">\n          <div class=\"lb-rank\">${rankIcon}<\/div>\n          <div style=\"min-width:0;\">\n            <div class=\"lb-name\">${escapeHtml(row.name)}${badge}${isMe ? ' (вы)' : ''}<\/div>\n            <div class=\"lb-sub\">Партий: ${row.games || 1} • ${row.updatedAt || ''}<\/div>\n          <\/div>\n        <\/div>\n        <div class=\"lb-pts\">${row.points.toLocaleString('ru-RU')} оч.<\/div>\n      <\/div>\n    `;\n  }).join('');\n}\n\nasync function loadBoardFromGas() {\n  const res = await fetch(`${GAS_URL}?action=leaderboard&_=${Date.now()}`, { cache: 'no-store' });\n  const data = await res.json();\n  if (!data || !Array.isArray(data.leaderboard)) throw new Error('bad GAS response');\n  return data.leaderboard.map(x => ({\n    tgId: String(x.tgId || ''),\n    name: String(x.name || 'Игрок'),\n    points: Number(x.points) || 0,\n    games: Number(x.games) || 1,\n    updatedAt: String(x.updatedAt || '')\n  }));\n}\n\nasync function loadBoardFromSheet() {\n  const url = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json&gid=${SHEET_GID}&_=${Date.now()}`;\n  const res = await fetch(url, { cache: 'no-store' });\n  if (!res.ok) throw new Error('HTTP ' + res.status);\n  const text = await res.text();\n  const start = text.indexOf('{');\n  const end = text.lastIndexOf('}');\n  if (start === -1 || end === -1) throw new Error('sheet is not public');\n  const json = JSON.parse(text.slice(start, end + 1));\n  const rows = (json.table && json.table.rows) || [];\n  const val = (c, i) => (c[i] && c[i].v !== null && c[i].v !== undefined) ? c[i].v : '';\n  return rows.map(r => {\n    const c = r.c || [];\n    return {\n      tgId: String(val(c, 0)),\n      name: String(val(c, 1) || 'Игрок'),\n      points: Number(val(c, 2)),\n      games: Number(val(c, 3)) || 1,\n      updatedAt: String((c[4] && (c[4].f || c[4].v)) || '')\n    };\n  }).filter(x => Number.isFinite(x.points) && (x.tgId || x.name !== 'Игрок'));\n}\n\nasync function syncLeaderboard() {\n  const statusEl = document.getElementById('syncStatus');\n  statusEl.textContent = 'Загрузка рейтинга из Google Таблицы...';\n  let board = null;\n  if (GAS_URL) {\n    try { board = await loadBoardFromGas(); } catch (e) { console.warn('GAS leaderboard error:', e); }\n  }\n  if (!board) {\n    try { board = await loadBoardFromSheet(); } catch (e) { console.warn('Sheet leaderboard error:', e); }\n  }\n  if (!board) {\n    statusEl.textContent = 'Не удалось прочитать таблицу. Проверьте доступ к ней («Все, у кого есть ссылка» — читатель) и URL скрипта.';\n    showToast('Ошибка загрузки таблицы');\n    return;\n  }\n  state.mockBoard = board;\n  saveState();\n  renderLeaderboard();\n  statusEl.textContent = `Синхронизировано с таблицей: ${new Date().toLocaleTimeString()}`;\n}\n\nfunction escapeHtml(s) {\n  return String(s).replace(/[&<>\"']/g, m => ({\n    '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', \"'\": '&#39;'\n  }[m]));\n}\n\n/* =========================================================\n   GAME 1: FEED THE CYBER-PET (Пингви-бот Снежок-86)\n   ========================================================= */\nconst PET_FOODS = [\n  { icon: '🔋', name: 'Энерго-рыбку', short: 'Энерго-рыбка' },\n  { icon: '❄️', name: 'Крио-леденец', short: 'Крио-леденец' },\n  { icon: '🍊', name: 'Нано-мандарин', short: 'Нано-мандарин' },\n  { icon: '⚡', name: 'Искро-креветку', short: 'Искро-креветка' }\n];\n\nlet petState = {\n  running: false,\n  timeLeft: 40,\n  score: 0,\n  fedCount: 0,\n  streak: 1,\n  craving: 0,\n  hunger: 50,\n  joy: 60,\n  timerId: null\n};\n\nfunction renderPetUI() {\n  document.getElementById('petTime').textContent = Math.max(0, petState.timeLeft);\n  document.getElementById('petFedCount').textContent = petState.fedCount;\n  document.getElementById('petStreak').textContent = 'x' + petState.streak;\n  document.getElementById('petScore').textContent = petState.score + ' оч.';\n\n  const food = PET_FOODS[petState.craving];\n  document.getElementById('petCravingDisplay').textContent = `${food.icon} ${food.name}`;\n\n  const h = Math.max(0, Math.min(100, Math.round(petState.hunger)));\n  const j = Math.max(0, Math.min(100, Math.round(petState.joy)));\n  document.getElementById('petHungerVal').textContent = h + '%';\n  document.getElementById('petHungerBar').style.width = h + '%';\n  document.getElementById('petJoyVal').textContent = j + '%';\n  document.getElementById('petJoyBar').style.width = j + '%';\n}\n\nfunction pickNextCraving() {\n  let next = Math.floor(Math.random() * PET_FOODS.length);\n  if (next === petState.craving) {\n    next = (next + 1) % PET_FOODS.length;\n  }\n  petState.craving = next;\n}\n\nfunction animatePetReaction(isHappy, text) {\n  const avatar = document.getElementById('petAvatar');\n  const mood = document.getElementById('petMoodText');\n  avatar.classList.remove('happy', 'sad');\n  void avatar.offsetWidth;\n  avatar.classList.add(isHappy ? 'happy' : 'sad');\n  avatar.textContent = isHappy ? (petState.streak >= 4 ? '🥳' : '🐧') : '🥶';\n  mood.textContent = text;\n  setTimeout(() => {\n    avatar.classList.remove('happy', 'sad');\n    avatar.textContent = '🐧';\n  }, 320);\n}\n\nfunction startPetGame() {\n  if (petState.running) return;\n  clearInterval(petState.timerId);\n  petState = {\n    running: true,\n    timeLeft: 40,\n    score: 0,\n    fedCount: 0,\n    streak: 1,\n    craving: Math.floor(Math.random() * PET_FOODS.length),\n    hunger: 45,\n    joy: 60,\n    timerId: null\n  };\n  document.getElementById('petMoodText').textContent = 'Ням-ням! Давай то, что в облачке!';\n  renderPetUI();\n\n  petState.timerId = setInterval(() => {\n    if (!petState.running) return;\n    petState.timeLeft -= 1;\n    petState.hunger = Math.max(10, petState.hunger - 3);\n    if (petState.hunger >= 75 && petState.joy >= 75) {\n      petState.score += 6;\n    }\n    if (petState.timeLeft <= 0) {\n      finishPetGame();\n    } else {\n      renderPetUI();\n    }\n  }, 1000);\n}\n\nfunction feedPet(foodIdx) {\n  if (!petState.running) {\n    showToast('Нажми «Начать кормление», чтобы покормить Снежка');\n    return;\n  }\n  if (foodIdx === petState.craving) {\n    const gain = 18 + petState.streak * 6;\n    petState.score += gain;\n    petState.fedCount += 1;\n    petState.streak = Math.min(6, petState.streak + 1);\n    petState.hunger = Math.min(100, petState.hunger + 14);\n    petState.joy = Math.min(100, petState.joy + 12);\n    pickNextCraving();\n    animatePetReaction(true, `Вкуснотища! +${gain} оч. (серия x${petState.streak})`);\n  } else {\n    petState.score = Math.max(0, petState.score - 12);\n    petState.streak = 1;\n    petState.joy = Math.max(15, petState.joy - 15);\n    animatePetReaction(false, 'Брр, Снежок просил другое угощение! (−12 оч.)');\n  }\n  renderPetUI();\n}\n\nfunction finishPetGame() {\n  if (!petState.running) return;\n  petState.running = false;\n  clearInterval(petState.timerId);\n  const pts = petState.score;\n  document.getElementById('petMoodText').textContent = `Снежок наелся! Итого: ${pts} оч.`;\n  renderPetUI();\n  awardPoints(pts, 'feed_cyber_pet');\n}\n\nrenderPetUI();\n\n/* =========================================================\n   GAME 2: CIRCUIT PULSE\n   ========================================================= */\nlet pulseState = {\n  running: false,\n  timeLeft: 30,\n  score: 0,\n  combo: 1,\n  hits: 0,\n  cells: Array(12).fill(null),\n  timerId: null,\n  spawnId: null\n};\n\nfunction renderPulseArena() {\n  document.getElementById('pulseTime').textContent = Math.max(0, pulseState.timeLeft);\n  document.getElementById('pulseCombo').textContent = 'x' + pulseState.combo;\n  document.getElementById('pulseHits').textContent = pulseState.hits;\n  document.getElementById('pulseScore').textContent = pulseState.score + ' оч.';\n\n  const arena = document.getElementById('pulseArena');\n  arena.innerHTML = pulseState.cells.map((type, idx) => {\n    let cls = 'pulse-cell';\n    let icon = '❄️';\n    if (type === 'signal') { cls += ' signal'; icon = '⚡'; }\n    else if (type === 'golden') { cls += ' golden'; icon = '💎'; }\n    else if (type === 'noise') { cls += ' noise'; icon = '💥'; }\n    return `<div class=\"${cls}\" onclick=\"hitPulseCell(${idx})\">${icon}<\/div>`;\n  }).join('');\n}\n\nfunction spawnPulseWave() {\n  if (!pulseState.running) return;\n  pulseState.cells = Array(12).fill(null);\n  const count = Math.random() < 0.45 ? 3 : 2;\n  const indices = [];\n  while (indices.length < count) {\n    const r = Math.floor(Math.random() * 12);\n    if (!indices.includes(r)) indices.push(r);\n  }\n  indices.forEach((cellIdx, i) => {\n    if (i === 0) {\n      pulseState.cells[cellIdx] = Math.random() < 0.25 ? 'golden' : 'signal';\n    } else if (i === 1) {\n      pulseState.cells[cellIdx] = 'signal';\n    } else {\n      pulseState.cells[cellIdx] = Math.random() < 0.5 ? 'noise' : 'signal';\n    }\n  });\n  renderPulseArena();\n}\n\nfunction startPulseGame() {\n  if (pulseState.running) return;\n  clearInterval(pulseState.timerId);\n  clearInterval(pulseState.spawnId);\n  pulseState = {\n    running: true,\n    timeLeft: 30,\n    score: 0,\n    combo: 1,\n    hits: 0,\n    cells: Array(12).fill(null),\n    timerId: null,\n    spawnId: null\n  };\n  spawnPulseWave();\n  pulseState.timerId = setInterval(() => {\n    if (!pulseState.running) return;\n    pulseState.timeLeft -= 1;\n    if (pulseState.timeLeft <= 0) {\n      finishPulseGame();\n    } else {\n      renderPulseArena();\n    }\n  }, 1000);\n\n  pulseState.spawnId = setInterval(() => {\n    if (!pulseState.running) return;\n    spawnPulseWave();\n  }, 950);\n}\n\nfunction hitPulseCell(idx) {\n  if (!pulseState.running) {\n    showToast('Нажми «Старт раунда», чтобы начать');\n    return;\n  }\n  const type = pulseState.cells[idx];\n  if (!type) {\n    pulseState.combo = 1;\n    renderPulseArena();\n    return;\n  }\n  if (type === 'signal') {\n    const gain = 14 + Math.min(20, pulseState.combo * 4);\n    pulseState.score += gain;\n    pulseState.hits += 1;\n    pulseState.combo = Math.min(5, pulseState.combo + 1);\n  } else if (type === 'golden') {\n    pulseState.score += 45;\n    pulseState.hits += 1;\n    pulseState.combo = Math.min(5, pulseState.combo + 1);\n  } else if (type === 'noise') {\n    pulseState.score = Math.max(0, pulseState.score - 25);\n    pulseState.combo = 1;\n  }\n  pulseState.cells[idx] = null;\n  renderPulseArena();\n}\n\nfunction finishPulseGame() {\n  if (!pulseState.running) return;\n  pulseState.running = false;\n  clearInterval(pulseState.timerId);\n  clearInterval(pulseState.spawnId);\n  pulseState.cells = Array(12).fill(null);\n  const pts = pulseState.score;\n  renderPulseArena();\n  awardPoints(pts, 'circuit_pulse');\n}\n\nrenderPulseArena();\n\n/* =========================================================\n   GAME 3: LASER PIPE ROTATOR\n   ========================================================= */\nlet pipeState = {\n  running: false,\n  timeLeft: 50,\n  score: 0,\n  solved: 0,\n  moves: 0,\n  tiles: [],\n  timerId: null\n};\n\nconst PIPE_BASE_CONNECTIONS = {\n  straight: [0, 2],\n  corner:   [1, 2],\n  tee:      [0, 1, 2]\n};\n\nfunction getTileConnections(tile) {\n  return PIPE_BASE_CONNECTIONS[tile.type].map(d => (d + tile.rot) % 4);\n}\n\nfunction generatePipeBoard() {\n  const path = [[0, 0]];\n  let r = 0, c = 0;\n  while (r < 3 || c < 3) {\n    if (r === 3) c++;\n    else if (c === 3) r++;\n    else if (Math.random() < 0.5) c++;\n    else r++;\n    path.push([r, c]);\n  }\n\n  const grid = Array.from({ length: 16 }, () => {\n    const types = ['straight', 'corner', 'tee'];\n    return {\n      type: types[Math.floor(Math.random() * types.length)],\n      rot: Math.floor(Math.random() * 4),\n      lit: false\n    };\n  });\n\n  for (let i = 0; i < path.length; i++) {\n    const [cr, cc] = path[i];\n    const needed = [];\n    if (i === 0) needed.push(3);\n    else {\n      const [pr, pc] = path[i - 1];\n      if (pr < cr) needed.push(0);\n      if (pr > cr) needed.push(2);\n      if (pc < cc) needed.push(3);\n      if (pc > cc) needed.push(1);\n    }\n    if (i === path.length - 1) needed.push(1);\n    else {\n      const [nr, nc] = path[i + 1];\n      if (nr < cr) needed.push(0);\n      if (nr > cr) needed.push(2);\n      if (nc < cc) needed.push(3);\n      if (nc > cc) needed.push(1);\n    }\n\n    const uniq = [...new Set(needed)].sort();\n    let chosenType = 'tee';\n    if (uniq.length === 2) {\n      const diff = Math.abs(uniq[0] - uniq[1]);\n      chosenType = diff === 2 ? 'straight' : 'corner';\n    }\n    grid[cr * 4 + cc] = {\n      type: chosenType,\n      rot: Math.floor(Math.random() * 4),\n      lit: false\n    };\n  }\n\n  pipeState.tiles = grid;\n  pipeState.moves = 0;\n  evaluatePipeFlow(false);\n  renderPipeGrid();\n}\n\nfunction evaluatePipeFlow(allowScore = true) {\n  pipeState.tiles.forEach(t => t.lit = false);\n  const startConns = getTileConnections(pipeState.tiles[0]);\n  if (!startConns.includes(3)) return false;\n\n  const queue = [0];\n  pipeState.tiles[0].lit = true;\n  const opp = [2, 3, 0, 1];\n  const dr = [-1, 0, 1, 0];\n  const dc = [0, 1, 0, -1];\n\n  while (queue.length) {\n    const idx = queue.shift();\n    const r = Math.floor(idx / 4);\n    const c = idx % 4;\n    const conns = getTileConnections(pipeState.tiles[idx]);\n    for (const dir of conns) {\n      const nr = r + dr[dir];\n      const nc = c + dc[dir];\n      if (nr < 0 || nr >= 4 || nc < 0 || nc >= 4) continue;\n      const nIdx = nr * 4 + nc;\n      if (pipeState.tiles[nIdx].lit) continue;\n      const nConns = getTileConnections(pipeState.tiles[nIdx]);\n      if (nConns.includes(opp[dir])) {\n        pipeState.tiles[nIdx].lit = true;\n        queue.push(nIdx);\n      }\n    }\n  }\n\n  const endLit = pipeState.tiles[15].lit && getTileConnections(pipeState.tiles[15]).includes(1);\n  if (endLit && allowScore && pipeState.running) {\n    pipeState.solved += 1;\n    const bonus = Math.max(60, 120 - pipeState.moves * 2);\n    pipeState.score += bonus;\n    pipeState.timeLeft = Math.min(60, pipeState.timeLeft + 6);\n    showToast(`Шина замкнута! +${bonus} оч. (+6с)`);\n    setTimeout(() => {\n      if (pipeState.running) generatePipeBoard();\n    }, 420);\n  }\n  return endLit;\n}\n\nfunction getPipeSvg(tile) {\n  const stroke = tile.lit ? '#4fd1ff' : '#7a99c2';\n  let paths = '';\n  if (tile.type === 'straight') {\n    paths = `<line x1=\"50\" y1=\"0\" x2=\"50\" y2=\"100\" stroke=\"${stroke}\" stroke-width=\"16\" stroke-linecap=\"round\"/>`;\n  } else if (tile.type === 'corner') {\n    paths = `<path d=\"M 100 50 L 50 50 L 50 100\" fill=\"none\" stroke=\"${stroke}\" stroke-width=\"16\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>`;\n  } else {\n    paths = `<path d=\"M 50 0 L 50 100 M 50 50 L 100 50\" fill=\"none\" stroke=\"${stroke}\" stroke-width=\"16\" stroke-linecap=\"round\"/>`;\n  }\n  return `<svg class=\"pipe-svg\" viewBox=\"0 0 100 100\" style=\"transform: rotate(${tile.rot * 90}deg)\">${paths}<circle cx=\"50\" cy=\"50\" r=\"9\" fill=\"${stroke}\"/><\/svg>`;\n}\n\nfunction renderPipeGrid() {\n  document.getElementById('pipeTime').textContent = Math.max(0, pipeState.timeLeft);\n  document.getElementById('pipeSolved').textContent = pipeState.solved;\n  document.getElementById('pipeMoves').textContent = pipeState.moves;\n  document.getElementById('pipeScore').textContent = pipeState.score + ' оч.';\n\n  const el = document.getElementById('pipeGrid');\n  el.innerHTML = pipeState.tiles.map((t, i) => {\n    const cls = ['pipe-tile', t.lit ? 'lit' : '', i === 0 ? 'start' : '', i === 15 ? 'end' : ''].join(' ');\n    const tag = i === 0 ? '<span class=\"pipe-badge\">IN<\/span>' : (i === 15 ? '<span class=\"pipe-badge\">OUT<\/span>' : '');\n    return `<div class=\"${cls}\" onclick=\"rotatePipeTile(${i})\">${tag}${getPipeSvg(t)}<\/div>`;\n  }).join('');\n}\n\nfunction rotatePipeTile(idx) {\n  if (!pipeState.running) {\n    showToast('Нажми «Старт схемы», чтобы начать');\n    return;\n  }\n  pipeState.tiles[idx].rot = (pipeState.tiles[idx].rot + 1) % 4;\n  pipeState.moves += 1;\n  evaluatePipeFlow(true);\n  renderPipeGrid();\n}\n\nfunction startPipeGame() {\n  if (pipeState.running) return;\n  clearInterval(pipeState.timerId);\n  pipeState.running = true;\n  pipeState.timeLeft = 50;\n  pipeState.score = 0;\n  pipeState.solved = 0;\n  generatePipeBoard();\n\n  pipeState.timerId = setInterval(() => {\n    if (!pipeState.running) return;\n    pipeState.timeLeft -= 1;\n    if (pipeState.timeLeft <= 0) {\n      finishPipeGame();\n    } else {\n      renderPipeGrid();\n    }\n  }, 1000);\n}\n\nfunction finishPipeGame() {\n  if (!pipeState.running) return;\n  pipeState.running = false;\n  clearInterval(pipeState.timerId);\n  const pts = pipeState.score;\n  renderPipeGrid();\n  awardPoints(pts, 'pipe_bus');\n}\n\ngeneratePipeBoard();\n\n/* =========================================================\n   GAME 4: SIMON CODE BREAKER\n   ========================================================= */\nlet simonState = {\n  running: false,\n  showing: false,\n  sequence: [],\n  userStep: 0,\n  score: 0\n};\n\nfunction updateSimonHud(statusText) {\n  document.getElementById('simonLevel').textContent = Math.max(1, simonState.sequence.length);\n  if (statusText) document.getElementById('simonStatus').textContent = statusText;\n  document.getElementById('simonBest').textContent = state.simonBest || 0;\n  document.getElementById('simonScore').textContent = simonState.score + ' оч.';\n}\n\nfunction flashSimonPad(idx, duration = 380) {\n  const pad = document.getElementById('pad' + idx);\n  if (!pad) return;\n  pad.classList.add('lit');\n  setTimeout(() => pad.classList.remove('lit'), duration);\n}\n\nfunction playSimonSequence() {\n  simonState.showing = true;\n  simonState.userStep = 0;\n  updateSimonHud('Смотри...');\n  simonState.sequence.forEach((padIdx, step) => {\n    setTimeout(() => {\n      flashSimonPad(padIdx, 360);\n      if (step === simonState.sequence.length - 1) {\n        setTimeout(() => {\n          simonState.showing = false;\n          updateSimonHud('Твой ход!');\n        }, 420);\n      }\n    }, 520 * (step + 1));\n  });\n}\n\nfunction startSimonGame() {\n  if (simonState.running) return;\n  simonState = {\n    running: true,\n    showing: true,\n    sequence: [Math.floor(Math.random() * 4)],\n    userStep: 0,\n    score: 0\n  };\n  updateSimonHud('Смотри...');\n  playSimonSequence();\n}\n\nfunction pressSimonPad(idx) {\n  if (!simonState.running) {\n    showToast('Нажми «Запустить взлом»');\n    return;\n  }\n  if (simonState.showing) return;\n  flashSimonPad(idx, 220);\n\n  if (idx === simonState.sequence[simonState.userStep]) {\n    simonState.userStep += 1;\n    if (simonState.userStep === simonState.sequence.length) {\n      const lvl = simonState.sequence.length;\n      simonState.score += 35 + lvl * 15;\n      if (lvl > (state.simonBest || 0)) {\n        state.simonBest = lvl;\n        saveState();\n      }\n      updateSimonHud('Верно!');\n      simonState.sequence.push(Math.floor(Math.random() * 4));\n      setTimeout(() => {\n        if (simonState.running) playSimonSequence();\n      }, 650);\n    }\n  } else {\n    updateSimonHud('Сбой кода!');\n    finishSimonGame(false);\n  }\n}\n\nfunction finishSimonGame(manual) {\n  if (!simonState.running) return;\n  simonState.running = false;\n  simonState.showing = false;\n  const pts = simonState.score;\n  updateSimonHud(manual ? 'Завершено' : 'Ошибка');\n  awardPoints(pts, 'code_breaker');\n}\n\nupdateSimonHud('Готов');\n\n/* =========================================================\n   GAME 5: GRID LOAD BALANCER\n   ========================================================= */\nlet gridState = {\n  running: false,\n  timeLeft: 35,\n  selected: 0,\n  loads: [45, 50, 40],\n  score: 0,\n  stableSec: 0,\n  trips: 0,\n  timerId: null\n};\n\nfunction startGridGame() {\n  if (gridState.running) return;\n  clearInterval(gridState.timerId);\n  gridState.running = true;\n  gridState.timeLeft = 35;\n  gridState.selected = 0;\n  gridState.loads = [45, 52, 42];\n  gridState.score = 0;\n  gridState.stableSec = 0;\n  gridState.trips = 0;\n  renderGridUI();\n\n  gridState.timerId = setInterval(() => {\n    if (!gridState.running) return;\n    gridState.timeLeft -= 1;\n\n    gridState.loads = gridState.loads.map(v => {\n      const delta = Math.round((Math.random() - 0.45) * 18);\n      return Math.max(5, Math.min(105, v + delta));\n    });\n\n    const allBalanced = gridState.loads.every(v => v >= 25 && v <= 80);\n    const anyOverload = gridState.loads.some(v => v >= 100);\n\n    if (anyOverload) {\n      gridState.trips += 1;\n      gridState.score = Math.max(0, gridState.score - 25);\n      gridState.loads = gridState.loads.map(v => (v >= 100 ? 60 : v));\n    } else if (allBalanced) {\n      gridState.stableSec += 1;\n      gridState.score += 22;\n    } else {\n      gridState.score += 6;\n    }\n\n    if (gridState.timeLeft <= 0) {\n      finishGridRound(false);\n    } else {\n      renderGridUI();\n    }\n  }, 1000);\n}\n\nfunction selectNode(idx) {\n  gridState.selected = idx;\n  renderGridUI();\n}\n\nfunction transferLoad(amount) {\n  if (!gridState.running) {\n    showToast('Сначала запусти раунд');\n    return;\n  }\n  const target = gridState.selected;\n  const donor = gridState.loads\n    .map((v, i) => ({ v, i }))\n    .filter(x => x.i !== target)\n    .sort((a, b) => b.v - a.v)[0];\n\n  if (!donor || donor.v < 20) return;\n  const move = Math.min(amount, donor.v - 10);\n  gridState.loads[donor.i] -= move;\n  gridState.loads[target] = Math.min(105, gridState.loads[target] + move);\n  renderGridUI();\n}\n\nfunction coolSelectedNode() {\n  if (!gridState.running) {\n    showToast('Сначала запусти раунд');\n    return;\n  }\n  const idx = gridState.selected;\n  gridState.loads[idx] = Math.max(5, gridState.loads[idx] - 20);\n  gridState.score = Math.max(0, gridState.score - 5);\n  renderGridUI();\n}\n\nfunction renderGridUI() {\n  document.getElementById('gridTime').textContent = Math.max(0, gridState.timeLeft);\n  document.getElementById('gridStable').textContent = gridState.stableSec;\n  document.getElementById('gridTrips').textContent = gridState.trips;\n  document.getElementById('gridRoundScore').textContent = `${gridState.score} оч.`;\n\n  const el = document.getElementById('nodesGrid');\n  el.innerHTML = gridState.loads.map((val, i) => {\n    const isSel = i === gridState.selected;\n    const isOver = val >= 85;\n    const color = val >= 85 ? 'var(--danger)' : (val >= 25 && val <= 80 ? 'var(--ok)' : 'var(--gold)');\n    const pct = Math.min(100, val);\n    return `\n      <div class=\"node-card ${isSel ? 'selected' : ''} ${isOver ? 'overload' : ''}\" onclick=\"selectNode(${i})\">\n        <div style=\"font-size:12px; font-weight:700;\">Узел #${i + 1}<\/div>\n        <div class=\"node-load\" style=\"color:${color}\">${val}%<\/div>\n        <div class=\"node-bar\"><div style=\"width:${pct}%; background:${color};\"><\/div><\/div>\n        <div style=\"font-size:10px; color:var(--muted);\">${isSel ? 'Выбран' : 'Нажми для выбора'}<\/div>\n      <\/div>\n    `;\n  }).join('');\n}\n\nfunction finishGridRound(early) {\n  if (!gridState.running) return;\n  gridState.running = false;\n  clearInterval(gridState.timerId);\n  const finalPts = gridState.score;\n  renderGridUI();\n  awardPoints(finalPts, 'grid_balance');\n}\n\nrenderGridUI();\n\n/* =========================================================\n   GAME 6: MEMORY MATCH (Новогодние пары)\n   ========================================================= */\nconst MEMORY_ICONS = ['🎄', '⛄', '🎁', '❄️', '🐧', '🎆'];\nlet memoryState = { running: false, time: 40, score: 0, pairs: 0, miss: 0, cards: [], open: [], locked: false, timer: null };\n\nfunction renderMemory() {\n  document.getElementById('memoryTime').textContent = memoryState.time;\n  document.getElementById('memoryPairs').textContent = memoryState.pairs + '/6';\n  document.getElementById('memoryMiss').textContent = memoryState.miss;\n  document.getElementById('memoryScore').textContent = memoryState.score + ' оч.';\n  const board = document.getElementById('memoryBoard');\n  board.innerHTML = memoryState.cards.map((c, i) =>\n    `<button class=\"memory-card ${c.open ? 'open' : ''} ${c.matched ? 'matched' : ''}\" onclick=\"flipMemory(${i})\" ${c.matched || c.open || !memoryState.running ? 'disabled' : ''}>${c.open || c.matched ? c.icon : '❄️'}<\/button>`\n  ).join('');\n}\n\nfunction startMemoryGame() {\n  if (memoryState.running) return;\n  clearInterval(memoryState.timer);\n  const deck = [...MEMORY_ICONS, ...MEMORY_ICONS].sort(() => Math.random() - 0.5);\n  memoryState = {\n    running: true,\n    time: 40,\n    score: 0,\n    pairs: 0,\n    miss: 0,\n    cards: deck.map(icon => ({ icon, open: false, matched: false })),\n    open: [],\n    locked: false,\n    timer: null\n  };\n  renderMemory();\n  memoryState.timer = setInterval(() => {\n    if (!memoryState.running) return;\n    memoryState.time--;\n    if (memoryState.time <= 0) { finishMemoryGame(); return; }\n    renderMemory();\n  }, 1000);\n}\n\nfunction flipMemory(i) {\n  if (!memoryState.running || memoryState.locked) return;\n  const c = memoryState.cards[i];\n  if (!c || c.open || c.matched) return;\n  c.open = true;\n  memoryState.open.push(i);\n  if (memoryState.open.length === 2) {\n    const [a, b] = memoryState.open;\n    if (memoryState.cards[a].icon === memoryState.cards[b].icon) {\n      memoryState.cards[a].matched = memoryState.cards[b].matched = true;\n      memoryState.pairs++;\n      memoryState.score += 55;\n      memoryState.open = [];\n      if (memoryState.pairs === 6) { renderMemory(); finishMemoryGame(); return; }\n    } else {\n      memoryState.miss++;\n      memoryState.score = Math.max(0, memoryState.score - 8);\n      memoryState.locked = true;\n      renderMemory();\n      setTimeout(() => {\n        memoryState.cards[a].open = memoryState.cards[b].open = false;\n        memoryState.open = [];\n        memoryState.locked = false;\n        renderMemory();\n      }, 650);\n      return;\n    }\n  }\n  renderMemory();\n}\n\nfunction finishMemoryGame() {\n  if (!memoryState.running) return;\n  memoryState.running = false;\n  clearInterval(memoryState.timer);\n  const points = memoryState.score + memoryState.pairs * 20;\n  renderMemory();\n  awardPoints(points, 'memory_match');\n}\n\n/* =========================================================\n   ADVENT CALENDAR (24 days: 20.12.2026 - 12.01.2027)\n   ========================================================= */\nconst ADVENT_REWARDS = [\n  { day: 1,  dateLabel: '20.12', icon: '🧭', item: 'Компас Сезона 86РТК', rarity: 'Стартовый артефакт', bonus: 120, prediction: 'Старт зимнего марафона принесёт тебе удачный ритм: всё, за что возьмёшься в первые дни, даст двойной результат.' },\n  { day: 2,  dateLabel: '21.12', icon: '⚡', item: 'Кристалл Нулевой Помехи', rarity: 'Редкий артефакт', bonus: 100, prediction: 'На этой неделе сложные схемы и задачи будут складываться с первого раза — главное не спешить на финальной проверке.' },\n  { day: 3,  dateLabel: '22.12', icon: '☕', item: 'Термос Бесконечного Кофе', rarity: 'Уютный артефакт', bonus: 100, prediction: 'Даже самый плотный вечер пройдёт легко, если вовремя сделать короткую паузу и перезагрузить фокус.' },\n  { day: 4,  dateLabel: '23.12', icon: '🎲', item: 'Кубик Удачного Билета', rarity: 'Эпический артефакт', bonus: 150, prediction: 'На ближайшем зачёте или опросе тебе попадётся именно тот вопрос, который ты повторил накануне.' },\n  { day: 5,  dateLabel: '24.12', icon: '🛰️', item: 'Маяк Точного Сигнала', rarity: 'Редкий артефакт', bonus: 100, prediction: 'Ожидай приятное сообщение или новость от человека, с которым давно не списывался.' },\n  { day: 6,  dateLabel: '25.12', icon: '❄️', item: 'Снежинка Квантовой Логики', rarity: 'Редкий артефакт', bonus: 120, prediction: 'Неочевидное решение придет само собой — доверься интуиции и проверь нестандартный вариант.' },\n  { day: 7,  dateLabel: '26.12', icon: '🛡️', item: 'Щит от Дедлайнов', rarity: 'Эпический артефакт', bonus: 150, prediction: 'Ты закроешь важный хвост быстрее, чем планировал, и освободишь целый вечер для отдыха.' },\n  { day: 8,  dateLabel: '27.12', icon: '🔋', item: 'Ядро Турбо-Заряда', rarity: 'Редкий артефакт', bonus: 100, prediction: 'В ближайшие дни энергии хватит и на учёбу, и на личные проекты — отличный момент для рывка.' },\n  { day: 9,  dateLabel: '28.12', icon: '🎧', item: 'Аудио-Модуль Концентрации', rarity: 'Обычный артефакт', bonus: 90, prediction: 'Правильный плейлист сегодня превратит рутинную задачу в быструю победу.' },\n  { day: 10, dateLabel: '29.12', icon: '🔑', item: 'Мастер-Ключ 86РТК', rarity: 'Эпический артефакт', bonus: 150, prediction: 'Перед тобой откроется новая возможность в учёбе или команде — не бойся сказать «да».' },\n  { day: 11, dateLabel: '30.12', icon: '🍊', item: 'Мандарин Удачи', rarity: 'Праздничный артефакт', bonus: 130, prediction: 'Предновогодняя суета обойдёт стороной: всё нужное успеется точно к бою курантов.' },\n  { day: 12, dateLabel: '31.12', icon: '🎆', item: 'Искра Нового 2027 Года', rarity: 'Легендарный артефакт', bonus: 250, prediction: '2027 год принесёт тебе уверенные победы, крутые проекты и заслуженное признание в группе!' },\n  { day: 13, dateLabel: '01.01', icon: '🥂', item: 'Кубок Первого Января', rarity: 'Праздничный артефакт', bonus: 180, prediction: 'Как начнёшь первый день года — так он и пройдёт: легко, с отличным настроением и в кругу своих.' },\n  { day: 14, dateLabel: '02.01', icon: '🧊', item: 'Крио-Стабилизатор', rarity: 'Редкий артефакт', bonus: 110, prediction: 'Спокойствие и холодный расчёт помогут тебе обойти конкурентов в турнирной таблице.' },\n  { day: 15, dateLabel: '03.01', icon: '📡', item: 'Антенна Инсайтов', rarity: 'Редкий артефакт', bonus: 110, prediction: 'Сегодня в голову придёт отличная идея, которую стоит сразу записать в заметки.' },\n  { day: 16, dateLabel: '04.01', icon: '🍀', item: 'Цифровой Трилистник', rarity: 'Эпический артефакт', bonus: 150, prediction: 'Случайное совпадение сыграет тебе на руку — будь внимателен к мелочам.' },\n  { day: 17, dateLabel: '05.01', icon: '📘', item: 'Конспект Автомата', rarity: 'Редкий артефакт', bonus: 130, prediction: 'Нужная формула или схема всплывёт в памяти в самый ответственный момент.' },\n  { day: 18, dateLabel: '06.01', icon: '🌟', item: 'Полярная Звезда 86РТК', rarity: 'Эпический артефакт', bonus: 160, prediction: 'Ты на верном курсе: выбранное направление принесёт крутой результат уже этой весной.' },\n  { day: 19, dateLabel: '07.01', icon: '🎁', item: 'Секретный Контейнер', rarity: 'Праздничный артефакт', bonus: 180, prediction: 'Тебя ждёт приятный сюрприз или неожиданный бонус там, где ты его совсем не ждал.' },\n  { day: 20, dateLabel: '08.01', icon: '⚙️', item: 'Шестерня Идеального Баланса', rarity: 'Редкий артефакт', bonus: 110, prediction: 'Получится идеально распределить силы между подготовкой и отдыхом без выгорания.' },\n  { day: 21, dateLabel: '09.01', icon: '🚀', item: 'Ускоритель Финишной Прямой', rarity: 'Эпический артефакт', bonus: 160, prediction: 'Финальный рывок сезона пройдёт на максимальной скорости — призовая тройка совсем рядом!' },\n  { day: 22, dateLabel: '10.01', icon: '💎', item: 'Алмазный Резонатор', rarity: 'Легендарный артефакт', bonus: 220, prediction: 'Твоя настойчивость окупится сторицей — результат превзойдёт собственные ожидания.' },\n  { day: 23, dateLabel: '11.01', icon: '🦉', item: 'Хранитель Ночных Подготовок', rarity: 'Редкий артефакт', bonus: 130, prediction: 'Даже поздний вечер перед важным днём принесёт ясность и уверенность в своих силах.' },\n  { day: 24, dateLabel: '12.01', icon: '👑', item: 'Корона Зимнего Сезона', rarity: 'Легендарный артефакт', bonus: 300, prediction: 'Ты прошёл весь адвент-марафон! Пусть удача сопровождает тебя на каждом экзамене и в каждом проекте.' }\n];\n\nlet currentModalItem = null;\n\nfunction getUnlockedAdventDayCount() {\n  const now = Date.now();\n  if (now < SEASON_START) return 0;\n  const diffDays = Math.floor((now - SEASON_START) / (1000 * 60 * 60 * 24)) + 1;\n  return Math.max(1, Math.min(24, diffDays));\n}\n\nfunction renderAdventCalendar() {\n  const unlockedMax = getUnlockedAdventDayCount();\n  const openedSet = new Set(state.openedAdventDays);\n  document.getElementById('adventProgressBadge').textContent = `${openedSet.size} / 24`;\n\n  const nextToOpen = ADVENT_REWARDS.find(r => r.day <= unlockedMax && !openedSet.has(r.day));\n  const statusTitle = document.getElementById('adventDayStatus');\n  const statusSub = document.getElementById('adventSubStatus');\n  if (unlockedMax === 0) {\n    statusTitle.textContent = 'Календарь откроется 20.12';\n    statusSub.textContent = 'Пока можно только посмотреть ячейки — награды и очки станут доступны со старта зачёта.';\n  } else if (nextToOpen) {\n    statusTitle.textContent = `Доступна ячейка #${nextToOpen.day} (${nextToOpen.dateLabel})`;\n    statusSub.textContent = 'Нажми на мигающую карточку, чтобы получить предсказание и артефакт!';\n  } else {\n    statusTitle.textContent = `Открыто ${openedSet.size} из 24 ячеек`;\n    statusSub.textContent = unlockedMax < 24 ? `Следующая ячейка #${unlockedMax + 1} откроется завтра!` : 'Все ячейки адвента собраны!';\n  }\n\n  const grid = document.getElementById('adventGrid');\n  grid.innerHTML = ADVENT_REWARDS.map(r => {\n    const isOpened = openedSet.has(r.day);\n    const isAvail = !isOpened && r.day <= unlockedMax;\n    const cls = isOpened ? 'opened' : (isAvail ? 'available' : 'locked');\n    const icon = isOpened ? r.icon : (isAvail ? '🎁' : '🔒');\n    return `\n      <div class=\"advent-door ${cls}\" onclick=\"openAdventDay(${r.day})\">\n        <div class=\"door-num\">#${r.day}<\/div>\n        <div class=\"door-date\">${r.dateLabel}<\/div>\n        <div class=\"door-icon\">${icon}<\/div>\n      <\/div>\n    `;\n  }).join('');\n\n  renderInventory();\n}\n\nfunction renderInventory() {\n  const invEl = document.getElementById('inventoryGrid');\n  const openedRewards = ADVENT_REWARDS.filter(r => state.openedAdventDays.includes(r.day));\n  if (!openedRewards.length) {\n    invEl.innerHTML = `<div style=\"grid-column: 1/-1; font-size: 12px; color: var(--muted); padding: 8px 0;\">Пока пусто — открой первую ячейку адвента выше, чтобы получить цифровой артефакт.<\/div>`;\n    return;\n  }\n  invEl.innerHTML = openedRewards.map(r => {\n    const equipped = state.equippedItemIcon === r.icon;\n    return `\n      <div class=\"inv-item\" style=\"${equipped ? 'border-color: var(--gold); background: rgba(255,212,102,0.14);' : 'cursor:pointer;'}\" onclick=\"equipItem('${r.icon}', '${escapeHtml(r.item)}')\">\n        <div class=\"inv-icon\">${r.icon}<\/div>\n        <div style=\"min-width:0;\">\n          <div class=\"inv-title\">${escapeHtml(r.item)}<\/div>\n          <div class=\"inv-rarity\">${equipped ? '✅ Надет в профиль' : r.rarity}<\/div>\n        <\/div>\n      <\/div>\n    `;\n  }).join('');\n}\n\nfunction equipItem(icon, name) {\n  state.equippedItemIcon = icon;\n  saveState();\n  refreshHeaderStats();\n  renderInventory();\n  renderLeaderboard();\n  showToast(`Бейдж «${icon} ${name}» закреплён в профиле`);\n}\n\nfunction openAdventDay(dayNum) {\n  const reward = ADVENT_REWARDS.find(r => r.day === dayNum);\n  if (!reward) return;\n\n  const unlockedMax = getUnlockedAdventDayCount();\n  if (unlockedMax === 0) {\n    showToast('Календарь откроется 20.12 — до старта только просмотр');\n    return;\n  }\n  if (dayNum > unlockedMax) {\n    showToast(`Ячейка #${dayNum} (${reward.dateLabel}) ещё закрыта — возвращайся в этот день!`);\n    return;\n  }\n\n  const alreadyOpened = state.openedAdventDays.includes(dayNum);\n  if (!alreadyOpened) {\n    state.openedAdventDays.push(dayNum);\n    if (!state.equippedItemIcon) {\n      state.equippedItemIcon = reward.icon;\n    }\n    saveState();\n    refreshHeaderStats();\n    renderAdventCalendar();\n    awardPoints(reward.bonus, `advent_day_${dayNum}`);\n  }\n\n  currentModalItem = reward;\n  document.getElementById('adventModalTitle').textContent = `🎁 День #${reward.day} (${reward.dateLabel})`;\n  document.getElementById('adventModalBonus').textContent = alreadyOpened ? 'Уже получено' : `+${reward.bonus} оч.`;\n  document.getElementById('adventModalIcon').textContent = reward.icon;\n  document.getElementById('adventModalItem').textContent = reward.item;\n  document.getElementById('adventModalRarity').textContent = reward.rarity;\n  document.getElementById('adventModalPrediction').textContent = `✨ Предсказание: ${reward.prediction}`;\n  document.getElementById('adventModal').classList.add('open');\n}\n\nfunction equipCurrentModalItem() {\n  if (!currentModalItem) return;\n  equipItem(currentModalItem.icon, currentModalItem.item);\n  closeAdventModal();\n}\n\nfunction closeAdventModal() {\n  document.getElementById('adventModal').classList.remove('open');\n}\n\n/* Enhanced Winter Snowflakes Canvas */\n(function initSnow() {\n  const canvas = document.getElementById('snowCanvas');\n  const ctx = canvas.getContext('2d');\n  let w = canvas.width = window.innerWidth;\n  let h = canvas.height = window.innerHeight;\n  window.addEventListener('resize', () => {\n    w = canvas.width = window.innerWidth;\n    h = canvas.height = window.innerHeight;\n  });\n  const flakes = Array.from({ length: 52 }, () => ({\n    x: Math.random() * w,\n    y: Math.random() * h,\n    r: 1.2 + Math.random() * 2.8,\n    s: 0.45 + Math.random() * 1.1,\n    d: (Math.random() - 0.5) * 0.6,\n    o: 0.25 + Math.random() * 0.45\n  }));\n  function tick() {\n    ctx.clearRect(0, 0, w, h);\n    for (const f of flakes) {\n      f.y += f.s;\n      f.x += f.d;\n      if (f.y > h) { f.y = -4; f.x = Math.random() * w; }\n      if (f.x > w) f.x = 0;\n      if (f.x < 0) f.x = w;\n      ctx.fillStyle = `rgba(215, 240, 255, ${f.o})`;\n      ctx.beginPath();\n      ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);\n      ctx.fill();\n    }\n    requestAnimationFrame(tick);\n  }\n  tick();\n})();\n\n/* Init */\nif (window.Telegram && window.Telegram.WebApp) {\n  try {\n    window.Telegram.WebApp.ready();\n    window.Telegram.WebApp.expand();\n  } catch (e) {}\n}\nupdateSeasonBanner();\nrefreshHeaderStats();\nrenderLeaderboard();\nrenderAdventCalendar();\nsyncLeaderboard();\n<\/script>\n<script>\nfunction exitToJournal() {\n  try { if (window.parent && typeof window.parent.closeGames === 'function') { window.parent.closeGames(); return; } } catch (e) {}\n  try { window.parent.postMessage({ type: 'rtk-games-exit' }, '*'); } catch (e) {}\n}\nif (window.parent !== window) {\n  var _er = document.getElementById('exitRow');\n  if (_er) _er.style.display = 'flex';\n}\n<\/script>\n<\/body>\n<\/html>\n";</script>
+
     <!-- ===== НОВЫЙ ТАБ-БАР С ЖИДКОЙ КАПЛЕЙ ===== -->
     <nav class="ios-tab-bar" id="tabBar">
         <canvas class="frost-canvas"></canvas>
@@ -1183,9 +1145,9 @@ body {
             <svg viewBox="0 0 24 24" class="tab-svg"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
             <span class="tab-label">Семестры</span>
         </button>
-        <button class="ios-tab-btn" data-tab="tabSchedule">
-            <svg viewBox="0 0 24 24" class="tab-svg"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="M8 14h.01"/><path d="M12 14h.01"/><path d="M16 14h.01"/><path d="M8 18h.01"/><path d="M12 18h.01"/><path d="M16 18h.01"/></svg>
-            <span class="tab-label">Расписание</span>
+        <button class="ios-tab-btn" data-tab="tabGames">
+            <svg viewBox="0 0 24 24" class="tab-svg"><line x1="6" y1="12" x2="10" y2="12"/><line x1="8" y1="10" x2="8" y2="14"/><circle cx="15" cy="13" r="1"/><circle cx="18" cy="11" r="1"/><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258A4 4 0 0 0 17.32 5z"/></svg>
+            <span class="tab-label">Игры</span>
         </button>
     </nav>
 	    <!-- ===== МОДУЛЬ ОТЧЁТОВ ===== -->
@@ -1199,7 +1161,6 @@ body {
             studentName: null,
             loadStage: 'Инициализация',
             dataLoaded: false,
-            scheduleLoaded: false,
             tgAvailable: false,
             env: 'Browser',
             envDetails: '',
@@ -1334,7 +1295,6 @@ body {
             msg += '⏳ <b>Этап загрузки:</b> ' + window.escapeHtmlReport(state.loadStage) + '\n';
             msg += '📱 <b>Telegram WebApp:</b> ' + (state.tgAvailable ? '✅ доступен' : '❌ НЕ доступен') + '\n';
             msg += '💾 <b>Данные загружены:</b> ' + (state.dataLoaded ? '✅' : '❌') + '\n';
-            msg += '📅 <b>Расписание загружено:</b> ' + (state.scheduleLoaded ? '✅' : '❌') + '\n';
             msg += '💻 <b>User Agent:</b> <code>' + window.escapeHtmlReport(navigator.userAgent || 'неизвестно') + '</code>\n';
             msg += '🖥️ <b>Платформа:</b> ' + window.escapeHtmlReport(navigator.platform || 'неизвестно') + '\n';
             msg += '📐 <b>Экран:</b> ' + (typeof screen !== 'undefined' ? screen.width + 'x' + screen.height : 'неизвестно') + '\n';
@@ -1443,12 +1403,8 @@ body {
         var isLoading = false;
         var isDataLoaded = false;
         var isCardMode = false;
-        var scheduleRawHTML = null;
-        var scheduleBlocks = [];
-        var scheduleOffset = 0;
         var isAdmin = false;
         var tg = null;
-        var showPastDays = false;
 
         var STORAGE_KEY_DONE = 'onb_done_86rtk';
         var STORAGE_KEY_STUDENT = 'onb_student_86rtk';
@@ -2066,7 +2022,7 @@ body {
             }
 
             var subjectsCount = student.subjects ? student.subjects.length : 0;
-            var statusText = avgNum >= 9.5 ? '🏆 Отлично' : avgNum >= 7.5 ? '✅ Хорошо' : avgNum >= 5 ? '⚠️ Удовлетворительно' : '❌ Требуется внимание';
+            var statusText = isNaN(avgNum) ? '— Нет данных' : avgNum >= 9.5 ? '🏆 Отлично' : avgNum >= 7.5 ? '✅ Хорошо' : avgNum >= 5 ? '⚠️ Удовлетворительно' : '❌ Требуется внимание';
             var badge = isBound ? '<span class="card-user-badge">✅ Вы</span>' : '';
 
             container.innerHTML =
@@ -2153,7 +2109,7 @@ body {
             } catch(e) { window.logError('Cache', 'Ошибка чтения: ' + e.message); }
 
             var controller = new AbortController();
-            var timeoutId = setTimeout(function() { controller.abort(); }, 8000);
+            var timeoutId = setTimeout(function() { controller.abort(); }, 20000);
 
             Promise.all([
                 fetch(API_JOURNAL, { signal: controller.signal }).then(function(r) { return r.json(); }),
@@ -2189,8 +2145,8 @@ body {
                 });
                 processAllAverages();
                 
-                localStorage.setItem(STORAGE_KEY_AVATARS, JSON.stringify(avatarMap));
-                localStorage.setItem(CACHE_KEY, JSON.stringify(ALL_DATA));
+                try { localStorage.setItem(STORAGE_KEY_AVATARS, JSON.stringify(avatarMap)); } catch(e) {}
+                try { localStorage.setItem(CACHE_KEY, JSON.stringify(ALL_DATA)); } catch(e) {}
                 
                 isDataLoaded = true;
                 window.__reportState.dataLoaded = true;
@@ -2275,389 +2231,8 @@ body {
             if (mainContent) mainContent.classList.remove('visible');
             showRefreshing('Обновляем содержимое…', function() {
                 loadData();
-                loadSchedule();
             });
         }
-
-        /* ===== РАСПИСАНИЕ ===== */
-        function getWeekOffsetDate(offset) {
-            var today = new Date();
-            var day = today.getDay();
-            var diff = today.getDate() - day + (day === 0 ? -6 : 1);
-            var monday = new Date(today);
-            monday.setDate(diff + offset * 7);
-            return monday;
-        }
-        function cleanHtmlEntities(str) {
-            if (!str) return '';
-            return str.replace(/&nbsp;/gi, ' ').replace(/&mdash;/gi, '—').replace(/&ndash;/gi, '–').replace(/&laquo;/gi, '«').replace(/&raquo;/gi, '»').replace(/&quot;/gi, '"').replace(/&amp;/gi, '&').replace(/&lt;/gi, '<').replace(/&gt;/gi, '>').replace(/\u00a0/g, ' ');
-        }
-        function splitByNumbers(text) {
-            if (!text) return [];
-            var parts = text.split(/(?=(?:^|\s)\d+\.)/);
-            return parts.map(function(p) { return p.trim(); }).filter(function(p) { return p.length > 0; });
-        }
-        function extractSubgroupNumbers(text) {
-            if (!text) return null;
-            var matches = text.match(/(?:^|\s)(\d+)\./g);
-            if (!matches) return null;
-            var nums = [];
-            for (var i = 0; i < matches.length; i++) {
-                var m = matches[i].match(/(\d+)\./);
-                if (m) nums.push(m[1]);
-            }
-            return nums.length > 0 ? nums : null;
-        }
-        function extractRooms(text) {
-            if (!text) return [];
-            var roomRegex = /(Кн\.?\s*\d+[-–]\d+\(?[кК]?\)?|\d+[-–]\d+\(?[кК]?\)?|\d+\([кК]\)|\(\d+[кК]\))/g;
-            var matches = text.match(roomRegex);
-            if (!matches) return [];
-            return matches.map(function(m) { return m.replace(/\s+/g, ' ').trim(); });
-        }
-        function parseSingleLesson(text, pairNum, defaultRooms, defaultSubgroup) {
-            defaultRooms = defaultRooms || [];
-            defaultSubgroup = defaultSubgroup || '';
-            if (!text || text.trim() === '') return null;
-            var content = cleanHtmlEntities(text).replace(/\s+/g, ' ').trim();
-            var subgroup = defaultSubgroup;
-            var lessonType = '';
-            var teachers = [];
-            var rooms = defaultRooms.slice();
-            content = content.replace(/^\d+\.\s*/, '').trim();
-            var subMatch = content.match(/^(\d+)\s*подгруппа/i) || content.match(/\((\d+)\s*подгруппа\)/i);
-            if (subMatch) { subgroup = subMatch[1]; content = content.replace(/^\d+\s*подгруппа/i, '').replace(/\((\d+)\s*подгруппа\)/i, '').trim(); }
-            var typeMatch = content.match(/\((ЛЕКЦИЯ|ЛАБОРАТОРНАЯ|ПРАКТИКА|КОНСУЛЬТАЦИЯ|ЭКЗАМЕН|Лек|ЛР|ПР|Экз|Конс)\)/i);
-            if (typeMatch) { lessonType = TYPE_MAP[typeMatch[1]] || typeMatch[1].toLowerCase(); content = content.replace(typeMatch[0], '').trim(); }
-            else {
-                if (content.indexOf('ЛЕКЦИЯ') !== -1) { lessonType = 'лекция'; content = content.replace('ЛЕКЦИЯ', '').trim(); }
-                else if (content.indexOf('ЛАБОРАТОРНАЯ') !== -1) { lessonType = 'лабораторная'; content = content.replace('ЛАБОРАТОРНАЯ', '').trim(); }
-                else if (content.indexOf('ПРАКТИКА') !== -1) { lessonType = 'практика'; content = content.replace('ПРАКТИКА', '').trim(); }
-                else if (content.indexOf('ЭКЗАМЕН') !== -1) { lessonType = 'экзамен'; content = content.replace('ЭКЗАМЕН', '').trim(); }
-                else if (content.indexOf('КОНСУЛЬТАЦИЯ') !== -1) { lessonType = 'консультация'; content = content.replace('КОНСУЛЬТАЦИЯ', '').trim(); }
-            }
-            var textRooms = extractRooms(content);
-            if (textRooms.length > 0) { rooms = textRooms; textRooms.forEach(function(r) { content = content.replace(r, '').trim(); }); }
-            var teacherRegex = /([А-Я][а-я]+(?:\s+[А-Я]\.\s*[А-Я]\.))/g;
-            var match;
-            var tempContent = content;
-            while ((match = teacherRegex.exec(tempContent)) !== null) {
-                var t = match[0].trim();
-                var lower = t.toLowerCase();
-                if (lower.indexOf('механ') === -1 && lower.indexOf('инф') === -1 && lower.indexOf('цифр') === -1 && lower.indexOf('пром') === -1 && lower.indexOf('техн') === -1 && lower.indexOf('электр') === -1 && lower.indexOf('микр') === -1 && lower.indexOf('автом') === -1) {
-                    teachers.push(t); content = content.replace(t, '').trim();
-                }
-            }
-            var discipline = content.replace(/\s+/g, ' ').replace(/^[.,\s]+|[.,\s]+$/g, '').trim();
-            if (!discipline) discipline = 'Предмет не указан';
-            return { pair: pairNum, discipline: discipline, type: lessonType, teachers: teachers, room: rooms.join(', '), subgroup: subgroup };
-        }
-        function parseLessonText(text, pairNum, defaultRooms) {
-            defaultRooms = defaultRooms || [];
-            if (!text || text.trim() === '' || text.trim() === '-') return [];
-            var cleaned = cleanHtmlEntities(text);
-            if (!cleaned || cleaned.trim() === '') return [];
-            var subgroupNumbers = extractSubgroupNumbers(cleaned);
-            var parts = splitByNumbers(cleaned);
-            if (subgroupNumbers && subgroupNumbers.length > 0) {
-                var lessons = [];
-                parts.forEach(function(part, idx) {
-                    var subgroup = subgroupNumbers[idx] || String(idx + 1);
-                    var roomsForThis = [];
-                    if (defaultRooms.length === parts.length) roomsForThis = [defaultRooms[idx]];
-                    else if (defaultRooms.length > 0) roomsForThis = defaultRooms;
-                    var lesson = parseSingleLesson(part, pairNum, roomsForThis, subgroup);
-                    if (lesson && lesson.discipline !== 'Предмет не указан') lessons.push(lesson);
-                });
-                return lessons;
-            }
-            var lesson = parseSingleLesson(cleaned, pairNum, defaultRooms, '');
-            if (lesson && lesson.discipline !== 'Предмет не указан') return [lesson];
-            return [];
-        }
-        function mergeLessonsInPair(lessons) {
-            if (!lessons || lessons.length === 0) return [];
-            var grouped = {};
-            for (var i = 0; i < lessons.length; i++) {
-                var lesson = lessons[i];
-                var key = lesson.pair + '|' + lesson.discipline + '|' + lesson.type + '|' + lesson.room + '|' + lesson.subgroup;
-                if (!grouped[key]) grouped[key] = { pair: lesson.pair, discipline: lesson.discipline, type: lesson.type, room: lesson.room, teachers: [], subgroups: [] };
-                if (lesson.teachers) lesson.teachers.forEach(function(t) { if (grouped[key].teachers.indexOf(t) === -1) grouped[key].teachers.push(t); });
-                if (lesson.subgroup && grouped[key].subgroups.indexOf(lesson.subgroup) === -1) grouped[key].subgroups.push(lesson.subgroup);
-            }
-            return Object.keys(grouped).map(function(k) { return grouped[k]; });
-        }
-        function extractScheduleBlocks(html) {
-            var parser = new DOMParser();
-            var doc = parser.parseFromString(html, 'text/html');
-            var blocks = [];
-            var headings = doc.querySelectorAll('h2');
-            for (var i = 0; i < headings.length; i++) {
-                var h2 = headings[i];
-                if (h2.textContent.indexOf('Группа - 86') !== -1) {
-                    var table = null;
-                    var el = h2.nextElementSibling;
-                    while (el) { if (el.tagName === 'TABLE') { table = el; break; } el = el.nextElementSibling; }
-                    if (table) {
-                        var headerRow = table.querySelector('tr');
-                        var dates = [];
-                        if (headerRow) {
-                            var cells = headerRow.querySelectorAll('td, th');
-                            for (var j = 0; j < cells.length; j++) {
-                                var text = cells[j].textContent.trim();
-                                var dateMatch = text.match(/(\d{2}\.\d{2}\.\d{4})/);
-                                if (dateMatch) dates.push(dateMatch[1]);
-                            }
-                        }
-                        blocks.push({ table: table, dates: dates, html: table.outerHTML });
-                    }
-                }
-            }
-            return blocks;
-        }
-        function parseScheduleFromBlock(block) {
-            var parser = new DOMParser();
-            var doc = parser.parseFromString(block.html, 'text/html');
-            var table = doc.querySelector('table');
-            if (!table) return null;
-            var rows = table.querySelectorAll('tr');
-            if (rows.length < 4) return null;
-            var headerRow = null;
-            var headerRowIndex = 0;
-            for (var i = 0; i < Math.min(4, rows.length); i++) {
-                var cells = rows[i].querySelectorAll('td, th');
-                var hasDay = false;
-                for (var j = 0; j < cells.length; j++) {
-                    var text = cells[j].textContent.trim();
-                    for (var k = 0; k < DAYS_RU.length; k++) { if (text.indexOf(DAYS_RU[k]) !== -1) { hasDay = true; break; } }
-                    if (hasDay) break;
-                }
-                if (hasDay) { headerRow = rows[i]; headerRowIndex = i; break; }
-            }
-            if (!headerRow) return null;
-            var headerCells = headerRow.querySelectorAll('td, th');
-            var dayMap = {};
-            var currentCol = 0;
-            for (var i = 0; i < headerCells.length; i++) {
-                var cell = headerCells[i];
-                var text = cell.textContent.trim();
-                var colspan = parseInt(cell.getAttribute('colspan')) || 1;
-                var foundDay = null;
-                for (var k = 0; k < DAYS_RU.length; k++) { if (text.indexOf(DAYS_RU[k]) !== -1) { foundDay = DAYS_RU[k]; break; } }
-                if (foundDay) dayMap[foundDay] = { subjectCol: currentCol, roomCol: currentCol + 1 };
-                currentCol += colspan;
-            }
-            var schedule = {};
-            Object.keys(dayMap).forEach(function(day) { schedule[day] = []; });
-            var startRow = headerRowIndex + 2;
-            for (var i = startRow; i < rows.length; i++) {
-                var cells = rows[i].querySelectorAll('td, th');
-                if (cells.length < 2) continue;
-                var pairNum = cleanHtmlEntities(cells[0].textContent.trim());
-                if (!pairNum || pairNum === '') continue;
-                for (var dayName in dayMap) {
-                    if (!dayMap.hasOwnProperty(dayName)) continue;
-                    var info = dayMap[dayName];
-                    var subjCol = info.subjectCol;
-                    var roomCol = info.roomCol;
-                    var subjectText = '';
-                    var roomText = '';
-                    if (subjCol < cells.length) { var cell = cells[subjCol]; subjectText = cell.innerHTML.replace(/<br\s*\/?>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(); }
-                    if (roomCol < cells.length) { var cell = cells[roomCol]; roomText = cell.innerHTML.replace(/<br\s*\/?>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim(); }
-                    subjectText = cleanHtmlEntities(subjectText);
-                    roomText = cleanHtmlEntities(roomText);
-                    if (!subjectText || subjectText === '' || subjectText === '-') continue;
-                    var defaultRooms = extractRooms(roomText);
-                    var lessons = parseLessonText(subjectText, pairNum, defaultRooms);
-                    lessons.forEach(function(lesson) { schedule[dayName].push(lesson); });
-                }
-            }
-            for (var day in schedule) { if (schedule.hasOwnProperty(day)) schedule[day] = mergeLessonsInPair(schedule[day]); }
-            return schedule;
-        }
-        function updateScheduleLogo() {
-            var now = new Date();
-            document.getElementById('scheduleLogoDay').textContent = now.getDate();
-            document.getElementById('scheduleLogoMonth').textContent = MONTHS_RU[now.getMonth()];
-        }
-        function renderScheduleUI(schedule, weekOffset) {
-            var container = document.getElementById('scheduleContent');
-            var weekLabel = document.getElementById('scheduleWeekLabel');
-            updateScheduleLogo();
-            if (!schedule) { container.innerHTML = '<div class="schedule-empty"><span class="empty-icon">📭</span><span>Расписание не найдено</span></div>'; return; }
-
-            var mondayDate = getWeekOffsetDate(weekOffset);
-            var weekDates = [];
-            for (var i = 0; i < 7; i++) { var d = new Date(mondayDate); d.setDate(mondayDate.getDate() + i); weekDates.push(d); }
-            var start = weekDates[0].toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' });
-            var end = weekDates[6].toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' });
-            var offsetLabel = weekOffset === 0 ? '📌 Текущая' : weekOffset === 1 ? '➡️ Следующая' : '⬅️ Предыдущая';
-            weekLabel.textContent = start + ' — ' + end + ' (' + offsetLabel + ')';
-
-            var now = new Date();
-            var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-            var isCurrentWeek = (weekOffset === 0);
-            var pastDayIndexes = [];
-            var todayDayIndex = -1;
-            for (var i = 0; i < 6; i++) {
-                var dDate = weekDates[i];
-                var dMidnight = new Date(dDate.getFullYear(), dDate.getMonth(), dDate.getDate());
-                if (isCurrentWeek) {
-                    if (dMidnight.getTime() === today.getTime()) todayDayIndex = i;
-                    if (dMidnight.getTime() < today.getTime()) pastDayIndexes.push(i);
-                }
-            }
-            var showToggleButton = isCurrentWeek && pastDayIndexes.length > 0 && todayDayIndex > 0;
-            var html = '';
-            if (showToggleButton) {
-                html += showPastDays
-                    ? '<div class="schedule-toggle-past" id="togglePastBtn"><svg viewBox="0 0 24 24"><path d="M18 15l-6-6-6 6"/></svg>Скрыть прошедшие дни</div>'
-                    : '<div class="schedule-toggle-past" id="togglePastBtn"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>Показать прошедшие дни (' + pastDayIndexes.length + ')</div>';
-            }
-            for (var i = 0; i < 6; i++) {
-                var dayName = DAYS_RU[i];
-                var lessons = schedule[dayName] || [];
-                var isToday = (i === todayDayIndex) && isCurrentWeek;
-                var isWeekend = i === 5;
-                var isPast = isCurrentWeek && pastDayIndexes.indexOf(i) !== -1;
-                var dateStr = weekDates[i].toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' });
-                if (isPast && !showPastDays) continue;
-                var uniquePairsCount = 0;
-                if (lessons.length > 0) {
-                    var seenPairs = {};
-                    for (var li = 0; li < lessons.length; li++) {
-                        var p = String(lessons[li].pair);
-                        if (!seenPairs[p]) { seenPairs[p] = true; uniquePairsCount++; }
-                    }
-                }
-                var dayStyle = isPast ? ' style="opacity:0.5;"' : '';
-                html += '<div class="schedule-day"' + dayStyle + '>' +
-                    '<div class="schedule-day-header">' +
-                        '<span class="day-name">' + dayName + '</span>' +
-                        '<span class="day-date">' + dateStr + '</span>' +
-                        '<span class="day-badge ' + (isToday ? 'today' : '') + ' ' + (isWeekend ? 'weekend' : '') + '">' +
-                            (isToday ? 'СЕГОДНЯ' : uniquePairsCount > 0 ? uniquePairsCount + ' пар' : 'ВЫХОДНОЙ') +
-                        '</span>' +
-                    '</div>';
-                if (lessons.length === 0) {
-                    html += '<div class="schedule-empty"><span class="empty-icon">📭</span><span>Нет занятий</span></div>';
-                } else {
-                    lessons.sort(function(a, b) { return parseInt(a.pair) - parseInt(b.pair); });
-                    var groupedByPair = {};
-                    lessons.forEach(function(l) { if (!groupedByPair[l.pair]) groupedByPair[l.pair] = []; groupedByPair[l.pair].push(l); });
-                    Object.keys(groupedByPair).sort(function(a, b) { return parseInt(a) - parseInt(b); }).forEach(function(pairNum) {
-                        var pairLessons = groupedByPair[pairNum];
-                        html += '<div class="schedule-lesson"><span class="lesson-time">' + pairNum + '</span><div class="lesson-info">';
-                        pairLessons.forEach(function(lesson) {
-                            var typeClass = lesson.type === 'лекция' ? 'lecture' : lesson.type === 'лабораторная' ? 'lab' : lesson.type === 'практика' ? 'practice' : lesson.type === 'экзамен' ? 'exam' : lesson.type === 'консультация' ? 'consultation' : '';
-                            var typeLabel = lesson.type ? lesson.type.charAt(0).toUpperCase() + lesson.type.slice(1) : '';
-                            var teachersHtml = '';
-                            if (lesson.teachers && lesson.teachers.length > 0) {
-                                teachersHtml = lesson.teachers.map(function(t) { return '<span class="teacher-item"><span class="teacher-icon">👨‍🏫</span><span class="teacher-name">' + escapeHtml(t) + '</span></span>'; }).join(' ');
-                            }
-                            var subgroupsHtml = '';
-                            if (lesson.subgroups && lesson.subgroups.length > 0) subgroupsHtml = lesson.subgroups.map(function(s) { return s + ' подгруппа'; }).join(' / ');
-                            html += '<div class="lesson-sub">' +
-                                '<div class="sub-name">' + escapeHtml(lesson.discipline) + '</div>' +
-                                (subgroupsHtml ? '<div class="lesson-subgroup">' + subgroupsHtml + '</div>' : '') +
-                                '<div class="lesson-meta-row">' +
-                                    (lesson.room ? '<span class="room-badge"><span class="icon">🏛️</span> ' + escapeHtml(lesson.room) + '</span>' : '') +
-                                    (typeLabel ? '<span class="type-badge ' + typeClass + '">' + typeLabel + '</span>' : '') +
-                                '</div>' +
-                                (teachersHtml ? '<div class="lesson-teachers">' + teachersHtml + '</div>' : '') +
-                            '</div>';
-                        });
-                        html += '</div></div>';
-                    });
-                }
-                html += '</div>';
-            }
-            container.innerHTML = html;
-            var toggleBtn = document.getElementById('togglePastBtn');
-            if (toggleBtn) toggleBtn.addEventListener('click', function() { window.haptic('light'); showPastDays = !showPastDays; renderScheduleUI(schedule, weekOffset); });
-            updateScheduleButtons(weekOffset);
-        }
-        function updateScheduleButtons(offset) {
-            var curBtn = document.getElementById('scheduleCurrentWeek');
-            if (curBtn) curBtn.classList.toggle('active', offset === 0);
-        }
-function loadSchedule() {
-    var container = document.getElementById('scheduleContent');
-    if (!container) return;
-    
-    window.__reportState.scheduleLoaded = false;
-    
-    container.innerHTML =
-        '<div class="schedule-error" style="padding: 40px 20px; display: flex; flex-direction: column; align-items: center; text-align: center;">' +
-            '<div style="font-size: 56px; margin-bottom: 16px; line-height: 1;">📡</div>' +
-            
-            '<div style="font-size: 18px; font-weight: 800; color: var(--text); margin-bottom: 12px; line-height: 1.3;">' +
-                'Расписание недоступно' +
-            '</div>' +
-            
-            '<div style="font-size: 13px; color: var(--muted); line-height: 1.6; max-width: 320px; margin-bottom: 24px;">' +
-                'Сайт колледжа блокирует запросы от парсера. Приложение пытается получить данные, но сервер расписания не даёт ответ — поэтому расписание не появилось. <b style="color: var(--text);"> С нашей стороны это исправить нельзя.</b> Вы можете узнать расписание через официальные боты или на самом сайте.' +
-            '</div>' +
-            
-            '<div style="font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 12px; opacity: 0.7;">' +
-                'Куда перейти' +
-            '</div>' +
-            
-            '<div style="display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 300px;">' +
-                /* Бот 1 */
-                '<a href="https://t.me/MGKCT_MEXATRONICSBOT" target="_blank" style="' +
-                    'display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 14px; ' +
-                    'background: rgba(56, 189, 248, 0.08); border: 1px solid rgba(56, 189, 248, 0.25); ' +
-                    'color: var(--text); text-decoration: none;' +
-                '">' +
-                    '<div style="width: 38px; height: 38px; border-radius: 50%; background: rgba(56, 189, 248, 0.15); display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0;">🤖</div>' +
-                    '<div style="flex: 1; text-align: left; min-width: 0;">' +
-                        '<div style="font-size: 14px; font-weight: 700; color: #38bdf8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">@MGKCT_MEXATRONICSBOT</div>' +
-                        '<div style="font-size: 11px; color: var(--muted); margin-top: 2px;">Альтернативный бот</div>' +
-                    '</div>' +
-                    '<div style="font-size: 16px; color: #38bdf8; opacity: 0.5; flex-shrink: 0;">→</div>' +
-                '</a>' +
-                
-                /* Бот 2 */
-                '<a href="https://t.me/mgke_slave_bot" target="_blank" style="' +
-                    'display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 14px; ' +
-                    'background: rgba(74, 222, 128, 0.06); border: 1px solid rgba(74, 222, 128, 0.2); ' +
-                    'color: var(--text); text-decoration: none;' +
-                '">' +
-                    '<div style="width: 38px; height: 38px; border-radius: 50%; background: rgba(74, 222, 128, 0.15); display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0;">✅</div>' +
-                    '<div style="flex: 1; text-align: left; min-width: 0;">' +
-                        '<div style="font-size: 14px; font-weight: 700; color: #4ade80; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">@mgke_slave_bot</div>' +
-                        '<div style="font-size: 11px; color: var(--muted); margin-top: 2px;">Официальный бот</div>' +
-                    '</div>' +
-                    '<div style="font-size: 16px; color: #4ade80; opacity: 0.5; flex-shrink: 0;">→</div>' +
-                '</a>' +
-                
-                /* Сайт */
-                '<a href="https://mgkct.minskedu.gov.by/personnel/for-students/weekly-timetable?group=86" target="_blank" style="' +
-                    'display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 14px; ' +
-                    'background: rgba(255, 255, 255, 0.05); border: 1px solid var(--glass-border); ' +
-                    'color: var(--text); text-decoration: none;' +
-                '">' +
-                    '<div style="width: 38px; height: 38px; border-radius: 50%; background: rgba(255, 255, 255, 0.1); display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0;">🌐</div>' +
-                    '<div style="flex: 1; text-align: left; min-width: 0;">' +
-                        '<div style="font-size: 14px; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Официальный сайт</div>' +
-                        '<div style="font-size: 11px; color: var(--muted); margin-top: 2px;">Открыть расписание</div>' +
-                    '</div>' +
-                    '<div style="font-size: 16px; color: var(--text); opacity: 0.3; flex-shrink: 0;">→</div>' +
-                '</a>' +
-            '</div>' +
-            
-            '<div style="font-size: 11px; color: var(--muted); margin-top: 24px; opacity: 0.6; max-width: 300px; line-height: 1.5;">' +
-                'Если один вариант не работает, попробуйте другой. Боты и сайт показывают актуальное расписание.' +
-            '</div>' +
-            
-            '<button class="retry-btn" onclick="window.haptic(\'medium\'); loadSchedule()" style="margin-top: 20px; padding: 12px 28px; font-size: 13px; font-weight: 600;">' +
-                '🔄 Проверить снова' +
-            '</button>' +
-        '</div>';
-    
-    window.__reportState.loadStage = 'Расписание: заглушка с ботами';
-}
 
         /* ===== НОВЫЙ ТАБ-БАР С ФИЗИКОЙ КАПЛИ ===== */
         var tabBar = document.getElementById('tabBar');
@@ -2805,7 +2380,65 @@ function loadSchedule() {
         }
 
         /* ===== ПЕРЕКЛЮЧЕНИЕ ВКЛАДОК ===== */
+        var lastTabId = 'tabHome';
+
+        function restoreTabHighlight() {
+            var idx = tabButtons.findIndex(function(btn) { return btn.getAttribute('data-tab') === lastTabId; });
+            if (idx === -1) idx = 0;
+            activeIndex = idx;
+            hoverIndex = idx;
+            updateTabActive();
+            targetX = activeIndex * tabWidth;
+        }
+
+        function getPlayerForGames() {
+            var key = getBoundStudent() || getSelfStudent() || getSavedStudent();
+            var st = key ? findStudentByName(key) : null;
+            return {
+                name: st ? st.studentName : (key || getSelfDisplayName() || ''),
+                tgId: window.__reportState.userId || ''
+            };
+        }
+
+        function openGames() {
+            window.haptic('medium');
+            var overlay = document.getElementById('gamesOverlay');
+            var frame = document.getElementById('gamesFrame');
+            restoreTabHighlight();
+            window.__rtkPlayer = getPlayerForGames();
+            frame.srcdoc = window.__GAMES_HTML || '';
+            overlay.classList.add('open');
+            overlay.setAttribute('aria-hidden', 'false');
+            document.body.classList.add('games-open');
+            if (tg && tg.BackButton) {
+                try { tg.BackButton.onClick(closeGames); tg.BackButton.show(); } catch(e) {}
+            }
+        }
+
+        function closeGames() {
+            var overlay = document.getElementById('gamesOverlay');
+            if (!overlay || !overlay.classList.contains('open')) return;
+            window.haptic('light');
+            overlay.classList.remove('open');
+            overlay.setAttribute('aria-hidden', 'true');
+            document.body.classList.remove('games-open');
+            document.getElementById('gamesFrame').srcdoc = '';
+            if (tg && tg.BackButton) {
+                try { tg.BackButton.offClick(closeGames); tg.BackButton.hide(); } catch(e) {}
+            }
+            switchTab(lastTabId);
+        }
+
+        window.openGames = openGames;
+        window.closeGames = closeGames;
+        window.addEventListener('message', function(e) {
+            var frame = document.getElementById('gamesFrame');
+            if (frame && e.source === frame.contentWindow && e.data && e.data.type === 'rtk-games-exit') closeGames();
+        });
+
         function switchTab(tabId, fromPhysics) {
+            if (tabId === 'tabGames') { openGames(); return; }
+            lastTabId = tabId;
             window.haptic('light');
             document.querySelectorAll('.tab-content').forEach(function(c) { c.classList.toggle('active', c.id === tabId); });
             
@@ -2823,7 +2456,6 @@ function loadSchedule() {
             if (tabId === 'tabHome') updateHome();
             if (tabId === 'tabSemesters') renderSemesters();
             if (tabId === 'tabJournal') renderJournal();
-            if (tabId === 'tabSchedule' && !window.__reportState.scheduleLoaded) loadSchedule();
         }
 
         /* ===== ИНЕЙ НА CANVAS (ДЛЯ КАРТОЧЕК) ===== */
@@ -3222,31 +2854,6 @@ function renderTabBarFrost() {
             };
         }
 
-        document.getElementById('schedulePrevWeek').addEventListener('click', function() {
-            window.haptic('light');
-            scheduleOffset--;
-            if (scheduleBlocks[scheduleOffset]) renderScheduleUI(parseScheduleFromBlock(scheduleBlocks[scheduleOffset]), scheduleOffset);
-            else scheduleOffset++;
-        });
-        document.getElementById('scheduleNextWeek').addEventListener('click', function() {
-            window.haptic('light');
-            scheduleOffset++;
-            if (scheduleBlocks[scheduleOffset]) renderScheduleUI(parseScheduleFromBlock(scheduleBlocks[scheduleOffset]), scheduleOffset);
-            else scheduleOffset--;
-        });
-        document.getElementById('scheduleCurrentWeek').addEventListener('click', function() {
-            window.haptic('light');
-            scheduleOffset = 0;
-            if (scheduleBlocks[0]) renderScheduleUI(parseScheduleFromBlock(scheduleBlocks[0]), 0);
-        });
-document.getElementById('scheduleRefreshBtn').addEventListener('click', function() {
-    window.haptic('medium');
-    var container = document.getElementById('scheduleContent');
-    if (container) {
-        container.innerHTML = '<div class="schedule-loader"><div class="spinner"></div><span>Проверяем...</span></div>';
-    }
-    setTimeout(loadSchedule, 800);
-});
 
         document.getElementById('search').addEventListener('input', function() { renderJournal(); });
         document.getElementById('searchSemesters').addEventListener('input', function() { renderSemesters(); });
@@ -3357,7 +2964,6 @@ document.getElementById('scheduleRefreshBtn').addEventListener('click', function
         window.toggleMarks = function(id) { var el = document.getElementById(id); if (el) el.classList.toggle('open'); };
         window.closeCard = closeCard;
         window.forceUpdate = forceUpdate;
-        window.loadSchedule = loadSchedule;
         window.openStudentSemesters = openStudentSemesters;
 
         function updateAdminRecipients() {
@@ -3399,14 +3005,14 @@ document.getElementById('scheduleRefreshBtn').addEventListener('click', function
             initTelegram();
             boot();
             loadData();
-            loadSchedule();
             createSnow();
             
             setTimeout(function() {
     updateTabLayout();
     lastTime = performance.now();
     requestAnimationFrame(animateTab);
-    renderTabBarFrost(); // <--- ДОБАВИТЬ ЭТО
+    renderTabBarFrost();
+        window.addEventListener('resize', function() { updateTabLayout(); renderTabBarFrost(); });
 }, 100);
         });
 
