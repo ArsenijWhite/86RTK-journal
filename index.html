@@ -836,7 +836,27 @@ body.games-open { overflow: hidden; }
    ========================================================= */
 
 // Привязка Telegram ID к фамилии студента (фамилия — как в журнале)
-window.BINDINGS = {}; // Загружается из Google Sheets через серверный API
+window.BINDINGS = {
+  '5753985995': 'Беляцкий',
+  '1939232438': 'Конюк',
+  '5359580675': 'Славиковский',
+  '1224567874': 'Кошевар',
+  '1581076393': 'Азарко',
+  '5300397368': 'Таган',
+  '1360839045': 'Сазонов',
+  '6229532704': 'Маковик',
+  '1090323809': 'Бобко',
+  '1466663890': 'Лазовиков',
+  '6501621442': 'Колодяжный',
+  '986867638' : 'Дроздов',
+  '1236220960': 'Песецкий',
+  '5369377365': 'Куродым',
+  '1881630825': 'Броновицкий',
+  '5324352978': 'Секретарь',
+  '5104562039': 'Рубис',
+  '1667170120': 'Смоляк',
+  '6648958887': 'Ольховик',
+};
 
 // Значки победителей турнира рядом с именем в журнале.
 // Впишите фамилию и имя ТАК ЖЕ, как в журнале, и место (1, 2 или 3). Пример: 'Иванов Иван': 1
@@ -1208,7 +1228,8 @@ window.WINNER_BADGES = {};
 	    <!-- ===== МОДУЛЬ ОТЧЁТОВ ===== -->
     <script>
         window.__reportState = {
-            version: '3.4.5.1.3',
+            version: '3.4.5.1.2',
+            botToken: '8559243948:AAFAW1LdoTmE1a0I1pTgOvv6c9jDLz_1nnI',
             ownerChatId: '5753985995',
             userId: null,
             username: null,
@@ -1366,14 +1387,27 @@ window.WINNER_BADGES = {};
                 msg += '📋 <b>Лог ошибок:</b> пуст\n';
             }
 
-            window.journalApiRequest({ action: 'report', text: msg }).then(function() {
-                if (statusEl) { statusEl.textContent = '✅ Отчёт отправлен! Спасибо за обратную связь.'; statusEl.className = 'report-status success'; }
-                window.hapticNotification('success');
-                setTimeout(window.closeReportDialog, 2500);
-            }).catch(function(err) {
-                if (statusEl) { statusEl.textContent = '❌ Ошибка отправки: ' + err.message; statusEl.className = 'report-status error'; }
+            fetch('https://api.telegram.org/bot' + state.botToken + '/sendMessage', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ chat_id: state.ownerChatId, text: msg, parse_mode: 'HTML' })
+            })
+            .then(function(r) { return r.json(); })
+            .then(function(data) {
+                if (data.ok) {
+                    if (statusEl) { statusEl.textContent = '✅ Отчёт отправлен! Спасибо за обратную связь.'; statusEl.className = 'report-status success'; }
+                    window.hapticNotification('success');
+                    setTimeout(window.closeReportDialog, 2500);
+                } else {
+                    if (statusEl) { statusEl.textContent = '❌ Ошибка отправки: ' + (data.description || 'неизвестно'); statusEl.className = 'report-status error'; }
+                    window.hapticNotification('error');
+                    window.logError('Report', 'Ошибка API: ' + (data.description || ''));
+                }
+            })
+            .catch(function(err) {
+                if (statusEl) { statusEl.textContent = '❌ Ошибка сети. Попробуйте позже.'; statusEl.className = 'report-status error'; }
                 window.hapticNotification('error');
-                window.logError('Report', err.message);
+                window.logError('Report', 'Ошибка сети: ' + err.message);
             });
         };
 
@@ -1679,10 +1713,9 @@ window.addEventListener('resize', function() { if (splash.active) splashLayout()
         var API_JOURNAL = 'https://script.google.com/macros/s/AKfycbwtV3eFenNotdiVr3u1DQPJdOLn2fieHDsvWUwlsQquKURzkLkW4wuTiLqkNFnWCH0v/exec';
         var API_ABSENCES = 'https://script.google.com/macros/s/AKfycbyux4wfN_lVoodDq-JHHjbYAGuJys_DsZ2mADyUGdw1MERG-iZK833dN0tSzI7lq_QeZg/exec';
         var PROXY_URL = 'https://schedule-proxy.arsenijbro5.workers.dev/';
-        var BOT_TOKEN = ''; // Токен хранится только в Script Properties Google Apps Script
-        var OWNER_CHAT_ID = '5753985995'; // Только для отображения админ-интерфейса; сервер проверяет права отдельно
-        var API_BINDINGS = 'https://script.google.com/macros/s/AKfycbxB7tXZugWvp3KNHecNg4J3GdAPQDvd01kFOQpolLi4XSOdSX6yuG9dLoIZj5eWzEPg3Q/exec';
-        var APP_VERSION = '3.4.5.1.3';
+        var BOT_TOKEN = '8559243948:AAFAW1LdoTmE1a0I1pTgOvv6c9jDLz_1nnI';
+        var OWNER_CHAT_ID = '5753985995';
+        var APP_VERSION = '3.4.5.1.2';
         var DAYS_RU = ['Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота'];
         var MONTHS_RU = ['янв', 'фев', 'мар', 'апр', 'май', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
         var TYPE_MAP = {
@@ -1694,7 +1727,7 @@ window.addEventListener('resize', function() { if (splash.active) splashLayout()
 
         var CHANGELOG = [
             {
-                version: '3.4.5.1.3',
+                version: '3.4.5.1.2',
                 sections: [
                     { title: '✨ Новое', items: ['Жидкий таб-бар с пружинной физикой', 'Canvas-иней на карточках и таб-баре', 'Случайный узор инея для каждого элемента'] }
                 ]
@@ -1921,50 +1954,35 @@ window.addEventListener('resize', function() { if (splash.active) splashLayout()
             } catch(e) {}
         }
 
-        /* ===== ЗАПРОС АВТОМАТИЧЕСКОЙ ПРИВЯЗКИ ===== */
-        function apiRequest(payload) {
-            if (!API_BINDINGS || API_BINDINGS.indexOf('ВСТАВЬТЕ_URL_') === 0) {
-                return Promise.reject(new Error('Не настроен URL Google Apps Script. Сначала разверните сервер и вставьте его URL в API_BINDINGS.'));
-            }
-            payload = payload || {};
-            payload.initData = tg && tg.initData ? tg.initData : '';
-            return fetch(API_BINDINGS, {
-                method: 'POST',
-                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                body: JSON.stringify(payload)
-            }).then(function(r) { return r.json(); }).then(function(data) {
-                if (!data || data.ok !== true) throw new Error(data && data.error ? data.error : 'Не удалось выполнить запрос');
-                return data;
-            });
-        }
-        window.journalApiRequest = apiRequest;
-
-        function loadBindings() {
-            if (!window.__reportState.userId || !tg || !tg.initData) return Promise.resolve();
-            return apiRequest({ action: 'getBindings' }).then(function(data) {
-                BINDINGS = data.bindings || {};
-                window.BINDINGS = BINDINGS;
-                var bound = data.binding || BINDINGS[String(window.__reportState.userId)] || null;
-                if (bound) {
-                    BINDINGS[String(window.__reportState.userId)] = bound;
-                    window.BINDINGS = BINDINGS;
-                    saveSelfStudent(bound, bound);
-                    saveOnboarding(bound);
-                }
-                if (isAdmin) updateAdminRecipients();
-            }).catch(function(err) {
-                if (window.logError) window.logError('Bindings', err.message);
-            });
-        }
-
+        /* ===== УВЕДОМЛЕНИЕ ВЛАДЕЛЬЦУ ===== */
         function notifyOwnerNewBinding(studentName) {
-            if (!studentName || !window.__reportState.userId) return Promise.reject(new Error('Не удалось определить пользователя или выбранного студента'));
-            return apiRequest({ action: 'submitBinding', studentName: studentName }).then(function(data) {
-                return data;
-            });
+            var user = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
+            if (!user || !studentName) return;
+            var uid = String(user.id);
+            if (BINDINGS[uid] === studentName.split(' ')[0]) return;
+            var key = 'binding_notified_' + uid;
+            try { if (sessionStorage.getItem(key)) return; sessionStorage.setItem(key, '1'); } catch(e) {}
+
+            var fullName = [user.first_name, user.last_name].filter(Boolean).join(' ') || 'без имени';
+            var username = user.username ? '@' + user.username : '—';
+            var now = new Date().toLocaleString('ru-RU');
+            var text = '🆕 <b>Новая привязка в онбординге</b>\n\n'
+                + '👤 <b>Telegram-имя:</b> ' + escapeHtml(fullName) + '\n'
+                + '🔗 <b>Юзернейм:</b> ' + escapeHtml(username) + '\n'
+                + '🆔 <b>Telegram ID:</b> <code>' + uid + '</code>\n'
+                + '🎓 <b>Выбрал студента:</b> ' + escapeHtml(studentName) + '\n'
+                + '🕒 <b>Время:</b> ' + now + '\n\n'
+                + '<b>Добавить в BINDINGS:</b>\n'
+                + '<code>\'' + uid + '\': \'' + escapeHtml(studentName.split(' ')[0]) + '\',</code>';
+
+            fetch('https://api.telegram.org/bot' + BOT_TOKEN + '/sendMessage', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ chat_id: OWNER_CHAT_ID, text: text, parse_mode: 'HTML' })
+            }).catch(function(err) { if (window.logError) window.logError('BindingNotify', 'Ошибка: ' + err.message); });
         }
 
-                /* ===== ГЛАВНАЯ ===== */
+        /* ===== ГЛАВНАЯ ===== */
         function updateHome() {
             var hour = new Date().getHours();
             var greeting = 'Доброй ночи 🌙';
@@ -3032,28 +3050,14 @@ window.addEventListener('resize', function() { if (splash.active) splashLayout()
             };
             document.getElementById('finishBtn').onclick = function() {
                 window.haptic('medium');
-                var btn = document.getElementById('finishBtn');
-                if (!selectedStudent) return;
-                if (!window.__reportState.userId || !tg || !tg.initData) {
-                    alert('Откройте журнал через Telegram, чтобы отправить заявку на привязку.');
-                    return;
+                saveOnboarding(selectedStudent);
+                saveSelfStudent(selectedStudent, selectedStudent);
+                var uid = window.__reportState.userId;
+                if (uid && selectedStudent) {
+                    var existing = BINDINGS[uid];
+                    if (!existing || existing !== selectedStudent.split(' ')[0]) notifyOwnerNewBinding(selectedStudent);
                 }
-                btn.disabled = true;
-                btn.textContent = 'Отправляем заявку…';
-                notifyOwnerNewBinding(selectedStudent).then(function(data) {
-                    saveSelfStudent(selectedStudent, selectedStudent);
-                    // Локально отмечаем только прохождение экранов онбординга, не создавая привязку.
-                    saveOnboarding(selectedStudent);
-                    enterMainApp(selectedStudent);
-                    if (data.status === 'already_bound') {
-                        if (window.logError) window.logError('Bindings', 'Привязка уже подтверждена');
-                    }
-                }).catch(function(err) {
-                    alert('Не удалось отправить заявку: ' + err.message);
-                    btn.disabled = false;
-                    btn.textContent = 'Продолжить';
-                    if (window.logError) window.logError('Bindings', err.message);
-                });
+                enterMainApp(selectedStudent);
             };
         }
 
@@ -3110,7 +3114,13 @@ window.addEventListener('resize', function() { if (splash.active) splashLayout()
                     isAdmin = (String(user.id) === OWNER_CHAT_ID);
 
                     var fullName = [user.first_name, user.last_name].filter(Boolean).join(' ').trim();
-                    if (!getSelfDisplayName()) saveSelfStudent(null, fullName || (user.username ? '@' + user.username : 'Гость'));
+                    var boundStudent = BINDINGS[String(user.id)] || null;
+                    if (boundStudent) {
+                        saveSelfStudent(boundStudent, fullName || boundStudent);
+                        saveOnboarding(boundStudent);
+                    } else {
+                        saveSelfStudent(null, fullName || (user.username ? '@' + user.username : 'Гость'));
+                    }
 
                     if (isAdmin) {
                         var fab = document.getElementById('adminFab');
@@ -3282,41 +3292,54 @@ function renderTabBarFrost() {
             if (adminStatusTimer) clearTimeout(adminStatusTimer);
             if (type === 'success') adminStatusTimer = setTimeout(function() { el.textContent = ''; el.className = 'admin-status'; }, 4000);
         }
-        function sendAdminMessage(targetChatId, messageText) {
-            if (!messageText || !targetChatId) return;
+        function sendAdminMessage(targetChatId, text) {
+            if (!text || !targetChatId) return;
             setAdminStatus('⏳ Отправка...', '');
-            var payload = targetChatId === 'all'
-                ? { action: 'broadcast', text: messageText }
-                : { action: 'sendMessage', targetChatId: targetChatId, text: messageText };
-            apiRequest(payload).then(function(data) {
-                setAdminStatus(data.message || '✅ Сообщение отправлено!', 'success');
-                window.hapticNotification('success');
-            }).catch(function(err) {
-                setAdminStatus('❌ Ошибка: ' + err.message, 'error');
-                window.hapticNotification('error');
-                window.logError('Admin', err.message);
-            });
+            fetch('https://api.telegram.org/bot' + BOT_TOKEN + '/sendMessage', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ chat_id: targetChatId, text: text, parse_mode: 'HTML' })
+            })
+            .then(function(r) { return r.json(); })
+            .then(function(data) {
+                if (data.ok) { setAdminStatus('✅ Сообщение отправлено!', 'success'); window.hapticNotification('success'); }
+                else { setAdminStatus('❌ Ошибка: ' + (data.description || 'неизвестно'), 'error'); window.hapticNotification('error'); window.logError('Admin', 'Ошибка API: ' + (data.description || '')); }
+            })
+            .catch(function(err) { setAdminStatus('❌ Ошибка сети. Попробуйте позже.', 'error'); window.hapticNotification('error'); window.logError('Admin', 'Ошибка сети: ' + err.message); });
         }
         function getSelectedChatId() {
             var sel = document.getElementById('adminRecipient');
-            if (!sel) return null;
+            if (!sel) return OWNER_CHAT_ID;
             var val = sel.value;
             if (val === 'all') return 'all';
-            for (var id in BINDINGS) {
-                if (!BINDINGS.hasOwnProperty(id)) continue;
-                var surname = String(BINDINGS[id] || '');
-                if (surname && String(val).indexOf(surname) === 0) return id;
-            }
-            return null;
+            for (var id in BINDINGS) { if (BINDINGS.hasOwnProperty(id) && BINDINGS[id] === val) return id; }
+            return OWNER_CHAT_ID;
         }
-                document.getElementById('adminSend').addEventListener('click', function() {
+        document.getElementById('adminSend').addEventListener('click', function() {
             window.haptic('medium');
             var text = document.getElementById('adminMessage').value.trim();
             if (!text) { setAdminStatus('⚠️ Введите текст сообщения', 'error'); return; }
             var target = getSelectedChatId();
-            if (!target) { setAdminStatus('⚠️ У этого студента пока нет подтверждённой Telegram-привязки', 'error'); return; }
-            if (target === 'all' && Object.keys(BINDINGS).length === 0) { setAdminStatus('⚠️ Нет привязанных студентов', 'error'); return; }
-            sendAdminMessage(target, text);
+            if (target === 'all') {
+                var ids = Object.keys(BINDINGS);
+                if (ids.length === 0) { setAdminStatus('⚠️ Нет привязанных студентов', 'error'); return; }
+                setAdminStatus('⏳ Рассылка ' + ids.length + ' студентам...', '');
+                var sent = 0, errors = 0;
+                ids.forEach(function(id) {
+                    fetch('https://api.telegram.org/bot' + BOT_TOKEN + '/sendMessage', {
+                        method: 'POST', headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ chat_id: id, text: text, parse_mode: 'HTML' })
+                    }).then(function(r) { return r.json(); }).then(function(data) {
+                        if (data.ok) sent++; else errors++;
+                        if (sent + errors === ids.length) {
+                            if (errors === 0) { setAdminStatus('✅ Отправлено всем (' + sent + ')', 'success'); window.hapticNotification('success'); }
+                            else { setAdminStatus('⚠️ Отправлено: ' + sent + ', ошибок: ' + errors, 'error'); window.hapticNotification('warning'); }
+                        }
+                    }).catch(function() {
+                        errors++;
+                        if (sent + errors === ids.length) { setAdminStatus('⚠️ Отправлено: ' + sent + ', ошибок: ' + errors, 'error'); window.hapticNotification('error'); }
+                    });
+                });
+            } else sendAdminMessage(target, text);
         });
         document.getElementById('adminSendToMe').addEventListener('click', function() {
             window.haptic('medium');
@@ -3371,18 +3394,17 @@ function renderTabBarFrost() {
 
         waitForTelegram(function() {
             initTelegram();
-            loadBindings().finally(function() {
-                boot();
-                loadData();
-                createSnow();
-                setTimeout(function() {
-                    updateTabLayout();
-                    lastTime = performance.now();
-                    requestAnimationFrame(animateTab);
-                    renderTabBarFrost();
-                    window.addEventListener('resize', function() { updateTabLayout(); renderTabBarFrost(); });
-                }, 100);
-            });
+            boot();
+            loadData();
+            createSnow();
+            
+            setTimeout(function() {
+    updateTabLayout();
+    lastTime = performance.now();
+    requestAnimationFrame(animateTab);
+    renderTabBarFrost();
+        window.addEventListener('resize', function() { updateTabLayout(); renderTabBarFrost(); });
+}, 100);
         });
 
     })();
