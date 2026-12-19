@@ -974,8 +974,18 @@ window.WINNER_BADGES = {};
                         <div class="home-greeting" id="homeGreeting">Добрый день 👋</div>
                         <div class="home-subtitle">86РТК • электронный журнал</div>
                     </div>
-                    <div class="home-logo-badge">
-                        <span class="mini-journal-icon"></span>
+                    <div style="display:flex; align-items:center; gap:10px; flex-shrink:0;">
+                        <div class="changelog-btn" id="changelogBtn" title="Что нового">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/>
+                            <rect x="9" y="3" width="6" height="4" rx="1" ry="1"/>
+                            <line x1="9" y1="12" x2="15" y2="12"/>
+                            <line x1="9" y1="16" x2="13" y2="16"/>
+                        </svg>
+                    </div>
+                        <div class="home-logo-badge">
+                            <span class="mini-journal-icon"></span>
+                        </div>
                     </div>
                 </div>
                 <div class="home-me-card" id="homeMeCard">
@@ -1067,7 +1077,7 @@ window.WINNER_BADGES = {};
             </div>
 
             <div class="footer">
-                <span class="version-text">v3.4.5.1.2</span>
+                <span class="version-text">v3.4.5.1.3</span>
                 <span class="copyright-text">by @skwared</span>
             </div>
         </div>
@@ -1080,14 +1090,6 @@ window.WINNER_BADGES = {};
                     Журнал 86РТК
                 </div>
                 <div class="header-actions">
-                    <div class="changelog-btn" id="changelogBtn" title="Что нового">
-                        <svg viewBox="0 0 24 24">
-                            <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/>
-                            <rect x="9" y="3" width="6" height="4" rx="1" ry="1"/>
-                            <line x1="9" y1="12" x2="15" y2="12"/>
-                            <line x1="9" y1="16" x2="13" y2="16"/>
-                        </svg>
-                    </div>
                     <div class="profile-btn" id="profileBtn">
                         <span class="ring"></span>
                         <span class="profile-icon" id="profileIcon">
@@ -1104,7 +1106,7 @@ window.WINNER_BADGES = {};
             <input type="text" id="search" placeholder="Поиск по фамилии" autocomplete="off">
             <div id="list"></div>
             <div class="footer">
-                <span class="version-text">v3.4.5.1.2</span>
+                <span class="version-text">v3.4.5.1.3</span>
                 <span class="copyright-text">by @skwared</span>
             </div>
         </div>
@@ -1121,7 +1123,7 @@ window.WINNER_BADGES = {};
             <input type="text" id="searchSemesters" placeholder="Поиск по фамилии" autocomplete="off">
             <div id="semestersList"></div>
             <div class="footer">
-                <span class="version-text">v3.4.5.1.2</span>
+                <span class="version-text">v3.4.5.1.3</span>
                 <span class="copyright-text">by @skwared</span>
             </div>
         </div>
@@ -1228,7 +1230,7 @@ window.WINNER_BADGES = {};
 	    <!-- ===== МОДУЛЬ ОТЧЁТОВ ===== -->
     <script>
         window.__reportState = {
-            version: '3.4.5.1.2',
+            version: '3.4.5.1.3',
             botToken: '8559243948:AAFAW1LdoTmE1a0I1pTgOvv6c9jDLz_1nnI',
             ownerChatId: '5753985995',
             userId: null,
@@ -1715,7 +1717,7 @@ window.addEventListener('resize', function() { if (splash.active) splashLayout()
         var PROXY_URL = 'https://schedule-proxy.arsenijbro5.workers.dev/';
         var BOT_TOKEN = '8559243948:AAFAW1LdoTmE1a0I1pTgOvv6c9jDLz_1nnI';
         var OWNER_CHAT_ID = '5753985995';
-        var APP_VERSION = '3.4.5.1.2';
+        var APP_VERSION = '3.4.5.1.3';
         var DAYS_RU = ['Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота'];
         var MONTHS_RU = ['янв', 'фев', 'мар', 'апр', 'май', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
         var TYPE_MAP = {
@@ -1726,6 +1728,19 @@ window.addEventListener('resize', function() { if (splash.active) splashLayout()
         };
 
         var CHANGELOG = [
+            {
+                version: '3.4.5.1.3',
+                sections: [
+                    { title: '🛠 Исправления', items: [
+                        'Исправлена обрезка имени на карточке студента на главной странице',
+                        'Скрыты предметы в журнале и карточке студента: Промышленная электроника и микроэлектроника, Информационные технологии, Автоматизация производства, Механика промышленных роботов',
+                        'В семестрах все предметы по-прежнему отображаются',
+                        'Количество предметов на главной считается без скрытых',
+                        'Мелкие исправления и улучшения'
+                    ] },
+                    { title: '✨ Изменения', items: ['Кнопка «Что нового» перенесена из журнала на главную страницу'] }
+                ]
+            },
             {
                 version: '3.4.5.1.2',
                 sections: [
@@ -2012,7 +2027,7 @@ window.addEventListener('resize', function() { if (splash.active) splashLayout()
                 meAvatar.innerHTML = renderAvatar(student.studentName);
                 meName.textContent = student.studentName + winnerBadgeText(student.studentName);
 
-                var subjectsCount = student.subjects ? student.subjects.length : 0;
+                var subjectsCount = getVisibleSubjects(student.subjects).length;
                 var absCount = ALL_DATA.absences[student.studentName] || '0';
                 var totalMarks = 0;
                 if (student.subjects) {
@@ -2171,6 +2186,26 @@ window.addEventListener('resize', function() { if (splash.active) splashLayout()
 
         /* ===== ЖУРНАЛ ===== */
         var EXAM_SUBJECTS = ['Цифровая и микропроцессорная техника', 'Промышленная электроника и микроэлектроника', 'Автоматизация производства'];
+        /* Предметы, скрытые в журнале и карточке студента (в семестрах показываются) */
+        var HIDDEN_SUBJECTS = [
+            'промышленная электроника и микроэлектроника',
+            'информационные технологии',
+            'автоматизация производства',
+            'механика промышленных роботов'
+        ];
+        function isHiddenSubject(name) {
+            if (!name) return false;
+            var n = String(name).toLowerCase().replace(/\s+/g, ' ').trim();
+            for (var i = 0; i < HIDDEN_SUBJECTS.length; i++) {
+                if (n.indexOf(HIDDEN_SUBJECTS[i]) === 0) return true;
+            }
+            return false;
+        }
+        function getVisibleSubjects(subjects) {
+            if (!subjects || !Array.isArray(subjects)) return [];
+            return subjects.filter(function(sub) { return !isHiddenSubject(sub && sub.subject); });
+        }
+
         function isExamSubject(subjectName) {
             if (!subjectName) return false;
             var name = subjectName.toLowerCase().trim();
@@ -2209,7 +2244,7 @@ window.addEventListener('resize', function() { if (splash.active) splashLayout()
 
                 var subsHtml = '';
                 if (s.subjects && Array.isArray(s.subjects)) {
-                    subsHtml = s.subjects.map(function(sub) {
+                    subsHtml = getVisibleSubjects(s.subjects).map(function(sub) {
                         var isExam = isExamSubject(sub.subject);
                         var marksHtml = '';
                         if (sub.marks && Array.isArray(sub.marks) && sub.marks.length > 0) {
@@ -2321,7 +2356,7 @@ window.addEventListener('resize', function() { if (splash.active) splashLayout()
 
             var subjectsHtml = '';
             if (student.subjects && Array.isArray(student.subjects)) {
-                student.subjects.forEach(function(sub, i) {
+                getVisibleSubjects(student.subjects).forEach(function(sub, i) {
                     var isExam = isExamSubject(sub.subject);
                     var avg = sub.avg || '—';
                     var num = parseFloat(String(avg).replace(',', '.'));
@@ -2358,7 +2393,7 @@ window.addEventListener('resize', function() { if (splash.active) splashLayout()
                 });
             }
 
-            var subjectsCount = student.subjects ? student.subjects.length : 0;
+            var subjectsCount = getVisibleSubjects(student.subjects).length;
             var statusText = isNaN(avgNum) ? '— Нет данных' : avgNum >= 9.5 ? '🏆 Отлично' : avgNum >= 7.5 ? '✅ Хорошо' : avgNum >= 5 ? '⚠️ Удовлетворительно' : '❌ Требуется внимание';
             var badge = isBound ? '<span class="card-user-badge">✅ Вы</span>' : '';
 
