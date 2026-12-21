@@ -94,6 +94,58 @@ body {
     filter: drop-shadow(0 0 1.5px rgba(186, 230, 253, 0.45));
 }
 
+/* ===== ЭКРАН БЛОКИРОВКИ ===== */
+#banOverlay {
+    display: none; position: fixed; inset: 0; z-index: 99999;
+    min-height: 100dvh; padding: 28px 22px; overflow-y: auto;
+    align-items: center; justify-content: center;
+    background:
+      radial-gradient(circle at 50% 0%, rgba(127,29,29,.30), transparent 42%),
+      #050608;
+    color: #f8fafc;
+}
+#banOverlay.visible { display: flex; }
+#banOverlay .ban-card {
+    width: 100%; max-width: 470px; padding: 30px 24px;
+    border: 1px solid rgba(248,113,113,.28); border-radius: 26px;
+    background: linear-gradient(155deg, rgba(35,20,24,.96), rgba(12,14,19,.98));
+    box-shadow: 0 24px 90px rgba(0,0,0,.65), inset 0 1px rgba(255,255,255,.07);
+    animation: slideUp .35s ease;
+}
+#banOverlay .ban-icon {
+    width: 66px; height: 66px; margin: 0 auto 18px; border-radius: 21px;
+    display: grid; place-items: center; font-size: 30px;
+    color: #fecaca; background: rgba(239,68,68,.13);
+    border: 1px solid rgba(248,113,113,.25);
+}
+#banOverlay .ban-kicker {
+    text-align: center; color: #f87171; font-size: 10px; font-weight: 800;
+    letter-spacing: 2px; text-transform: uppercase; margin-bottom: 9px;
+}
+#banOverlay h1 {
+    margin: 0 0 12px; text-align: center; font-size: 25px;
+    letter-spacing: -.5px; line-height: 1.15;
+}
+#banOverlay .ban-lead {
+    color: #cbd5e1; text-align: center; font-size: 13px;
+    line-height: 1.6; margin: 0 0 22px;
+}
+#banOverlay .ban-reason {
+    padding: 15px; border-radius: 15px; margin: 10px 0;
+    background: rgba(255,255,255,.035); border: 1px solid rgba(255,255,255,.07);
+}
+#banOverlay .ban-reason strong {
+    display: block; color: #fca5a5; font-size: 13px; margin-bottom: 6px;
+}
+#banOverlay .ban-reason p {
+    margin: 0; color: #cbd5e1; font-size: 12px; line-height: 1.55;
+}
+#banOverlay .ban-footer {
+    margin-top: 20px; padding-top: 16px; border-top: 1px solid rgba(255,255,255,.08);
+    color: #94a3b8; font-size: 11px; line-height: 1.6; text-align: center;
+}
+body.user-blocked { overflow: hidden !important; }
+
 /* ===== ОШИБКА ===== */
 #errorOverlay {
     display: none;
@@ -775,7 +827,7 @@ body {
     opacity: 0.15 !important;
 }
 
-</style>
+#banOverlay a { color: #ff8585; font-weight: 700; text-decoration: underline; }\n</style>
 <style>
 /* Вход в мини-игры: оверлей игр, заставка с пингвинами, напоминание про Снежка, красная точка на вкладке */
 #gamesOverlay {
@@ -863,6 +915,25 @@ window.BINDINGS = {
 window.WINNER_BADGES = {};
 
 </script>
+
+    <!-- ===== БЛОКИРОВКА ДОСТУПА ===== -->
+    <section id="banOverlay" role="alert" aria-live="assertive">
+      <div class="ban-card">
+        <div class="ban-icon">⛔</div>
+        <div class="ban-kicker">86РТК · Ограничение доступа</div>
+        <h1>Доступ заблокирован</h1>
+        <p class="ban-lead">Вход в приложение для этого Telegram-аккаунта ограничен администрацией.</p>
+        <div class="ban-reason">
+          <strong>Причина блокировки: Имперсонация и фальсификация данных.</strong>
+          <p><b>Нарушение 1:</b> Многократное использование вымышленных данных при регистрации.</p>
+        </div>
+        <div class="ban-reason">
+          <strong>Нарушение 2</strong>
+          <p>Смена никнейма на имя действующего участника турнира (создание дубликата в таблице рейтинга при разных ID).</p>
+        </div>
+        <div class="ban-footer">Если вы считаете блокировку ошибочной, обратитесь к администрации 86РТК для рассмотрения ситуации.</div>
+      </div>
+    </section>
 
     <!-- ===== ОШИБКА ===== -->
     <div id="errorOverlay">
@@ -3136,6 +3207,20 @@ window.addEventListener('resize', function() { if (splash.active) splashLayout()
         }
 
         /* ===== TELEGRAM ===== */
+        var ACCESS_BLOCKED = false;
+        var BLOCKED_TELEGRAM_IDS = ['8790997885'];
+
+        function showAccessBlockedScreen() {
+            ACCESS_BLOCKED = true;
+            document.body.classList.add('user-blocked');
+            var overlay = document.getElementById('banOverlay');
+            if (overlay) overlay.classList.add('visible');
+            var app = document.getElementById('main-content');
+            if (app) app.classList.remove('visible');
+            var onboarding = document.getElementById('onboarding');
+            if (onboarding) onboarding.style.display = 'none';
+        }
+
         function initTelegram() {
             if (window.Telegram && window.Telegram.WebApp) {
                 tg = window.Telegram.WebApp;
@@ -3143,7 +3228,15 @@ window.addEventListener('resize', function() { if (splash.active) splashLayout()
 
                 var user = tg.initDataUnsafe && tg.initDataUnsafe.user;
                 if (user) {
-                    window.__reportState.userId = String(user.id);
+                    var telegramId = String(user.id);
+                    if (BLOCKED_TELEGRAM_IDS.includes(telegramId)) {
+                        window.__reportState.userId = telegramId;
+                        window.__reportState.username = user.username || null;
+                        window.__reportState.tgAvailable = true;
+                        showAccessBlockedScreen();
+                        return;
+                    }
+                    window.__reportState.userId = telegramId;
                     window.__reportState.username = user.username || null;
                     window.__reportState.tgAvailable = true;
                     isAdmin = (String(user.id) === OWNER_CHAT_ID);
@@ -3429,6 +3522,7 @@ function renderTabBarFrost() {
 
         waitForTelegram(function() {
             initTelegram();
+            if (ACCESS_BLOCKED) return;
             boot();
             loadData();
             createSnow();
