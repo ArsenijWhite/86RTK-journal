@@ -675,6 +675,14 @@ body.user-blocked { overflow: hidden !important; }
     overflow-y: auto;
 }
 .admin-panel.open { display: block; }
+#adminPanel .btn-open-ban { display: flex; justify-content: space-between; width: 100%; margin-top: 12px; padding: 12px 16px; border-radius: 12px; border: 1px solid var(--glass-border); background: rgba(255,255,255,0.04); color: var(--text); font-size: 14px; cursor: pointer; }
+#banPanel .back-ban { margin-right: 4px; background: none; border: 0; color: var(--muted); font-size: 24px; line-height: 1; cursor: pointer; }
+#adminPanel, #banPanel { max-height: 75vh; overflow-y: auto; }
+#banPanel .ban-field { min-height: 0; margin-bottom: 8px; }
+#banPanel .ban-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+#banPanel .ban-row { display: block; width: 100%; text-align: left; padding: 9px 12px; margin-bottom: 6px; border-radius: 10px; border: 1px solid var(--glass-border); background: rgba(255,255,255,0.05); color: var(--text); font-size: 12px; word-break: break-word; }
+#banPanel .ban-head { margin: 14px 0 8px; font-size: 12px; color: var(--muted); }
+#banPanel #banStatus:not(:empty) { padding: 10px 12px; border-radius: 10px; border: 1px solid currentColor; text-align: left; font-size: 13px; }
 .admin-panel .admin-title { color: var(--admin); font-size: 16px; font-weight: 700; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
 .admin-panel .admin-title .close-admin { margin-left: auto; color: var(--muted); cursor: pointer; font-size: 20px; }
 .admin-panel .admin-template-btn { width: 100%; padding: 10px 16px; border-radius: 12px; border: 1px solid rgba(139, 92, 246, 0.3); background: rgba(139, 92, 246, 0.08); color: var(--admin); font-size: 13px; font-weight: 600; cursor: pointer; margin-bottom: 10px; transition: all 0.2s; text-align: center; }
@@ -903,31 +911,8 @@ body.games-open { overflow: hidden; }
    НАСТРОЙКИ ЖУРНАЛА — всё, что правится руками, здесь
    ========================================================= */
 
-// Привязка Telegram ID к фамилии студента (фамилия — как в журнале)
-window.BINDINGS = {
-  '5753985995': 'Беляцкий',
-  '1939232438': 'Конюк',
-  '5359580675': 'Славиковский',
-  '1224567874': 'Кошевар',
-  '1581076393': 'Азарко',
-  '5300397368': 'Таган',
-  '1360839045': 'Сазонов',
-  '6229532704': 'Маковик',
-  '1090323809': 'Бобко',
-  '1466663890': 'Лазовиков',
-  '6501621442': 'Колодяжный',
-  '986867638' : 'Дроздов',
-  '1236220960': 'Песецкий',
-  '5369377365': 'Куродым',
-  '1881630825': 'Броновицкий',
-  '5324352978': 'Секретарь',
-  '5104562039': 'Рубис',
-  '1667170120': 'Смоляк',
-  '6648958887': 'Ольховик',
-};
+// Привязки, группы, значки и блокировки приходят из базы (Google Таблица).
 
-// Значки победителей турнира рядом с именем в журнале.
-// Впишите фамилию и имя ТАК ЖЕ, как в журнале, и место (1, 2 или 3). Пример: 'Иванов Иван': 1
 window.WINNER_BADGES = {};
 
 </script>
@@ -940,12 +925,8 @@ window.WINNER_BADGES = {};
         <h1>Доступ заблокирован</h1>
         <p class="ban-lead">Вход в приложение для этого Telegram-аккаунта ограничен администрацией.</p>
         <div class="ban-reason">
-          <strong>Причина блокировки: Имперсонация и фальсификация данных.</strong>
-          <p><b>Нарушение 1:</b> Многократное использование вымышленных данных при регистрации.</p>
-        </div>
-        <div class="ban-reason">
-          <strong>Нарушение 2</strong>
-          <p>Смена никнейма на имя действующего участника турнира (создание дубликата в таблице рейтинга при разных ID).</p>
+          <strong>Причина блокировки</strong>
+          <p id="banReason" style="white-space:pre-wrap;"></p>
         </div>
         <div class="ban-footer">Если вы считаете блокировку ошибочной, обратитесь к администрации 86РТК для рассмотрения ситуации.</div>
       </div>
@@ -996,6 +977,8 @@ window.WINNER_BADGES = {};
         <div id="refreshingInner" style="display:contents;"></div>
     </div>
 
+    <div id="rtkToast" role="status" style="display:none;position:fixed;left:16px;right:16px;bottom:96px;z-index:100000;padding:12px 16px;border-radius:14px;background:#111827;color:#fff;border:1px solid #38bdf8;font-size:13px;text-align:center;"></div>
+
     <!-- ===== ОНБОРДИНГ ===== -->
     <div id="onboarding">
         <div class="onb-aura"></div>
@@ -1016,6 +999,16 @@ window.WINNER_BADGES = {};
                 Давай познакомимся
                 <svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
             </button>
+            <div id="onbStatus" role="status" style="max-width:320px;margin:14px auto 0;padding:0 16px;text-align:center;font-size:13px;line-height:1.5;color:#fca5a5;"></div>
+        </div>
+
+        <div class="onb-meet" id="stageGroup">
+            <div class="onb-meet-header">
+                <span class="onb-meet-emoji">👥</span>
+                <div class="onb-meet-title">Из какой ты группы?</div>
+                <div class="onb-meet-sub">Выбери группу, затем найди себя в списке</div>
+            </div>
+            <div class="onb-list" id="groupList"></div>
         </div>
 
         <div class="onb-meet" id="stageMeet">
@@ -1055,6 +1048,9 @@ window.WINNER_BADGES = {};
 
         <!-- ГЛАВНАЯ -->
         <div class="tab-content active" id="tabHome">
+            <div id="announceBar" style="display:none;gap:10px;margin:8px 0;padding:10px 14px;border-radius:14px;border:1px solid var(--accent);font-size:13px;align-items:flex-start;">
+                <span style="flex:1;white-space:pre-wrap;"></span><button id="announceClose" aria-label="Закрыть" style="background:none;border:0;color:inherit;">✕</button>
+            </div>
             <div class="home-hero">
                 <div class="home-hero-top">
                     <div>
@@ -1164,7 +1160,7 @@ window.WINNER_BADGES = {};
             </div>
 
             <div class="footer">
-                <span class="version-text">v3.4.5.1.3</span>
+                <span class="version-text">v3.5.0</span>
                 <span class="copyright-text">by @skwared</span>
             </div>
         </div>
@@ -1193,7 +1189,7 @@ window.WINNER_BADGES = {};
             <input type="text" id="search" placeholder="Поиск по фамилии" autocomplete="off">
             <div id="list"></div>
             <div class="footer">
-                <span class="version-text">v3.4.5.1.3</span>
+                <span class="version-text">v3.5.0</span>
                 <span class="copyright-text">by @skwared</span>
             </div>
         </div>
@@ -1210,7 +1206,7 @@ window.WINNER_BADGES = {};
             <input type="text" id="searchSemesters" placeholder="Поиск по фамилии" autocomplete="off">
             <div id="semestersList"></div>
             <div class="footer">
-                <span class="version-text">v3.4.5.1.3</span>
+                <span class="version-text">v3.5.0</span>
                 <span class="copyright-text">by @skwared</span>
             </div>
         </div>
@@ -1247,6 +1243,24 @@ window.WINNER_BADGES = {};
                 <button class="btn-cancel" id="adminCancel">Отмена</button>
             </div>
             <div class="admin-status" id="adminStatus"></div>
+            <button class="btn-open-ban" id="openBan"><span>⛔ Блокировки</span><span>›</span></button>
+        </div>
+
+        <!-- ПАНЕЛЬ БЛОКИРОВОК -->
+        <div class="admin-panel" id="banPanel">
+            <div class="admin-title"><button class="back-ban" id="backBan" aria-label="Назад">‹</button> Блокировки <span class="close-admin" id="closeBan">✕</span></div>
+            <input class="admin-input ban-field" id="banWho" placeholder="Фамилия, имя, @юзернейм или ID" autocomplete="off">
+            <div id="banMatches"></div>
+            <input class="admin-input ban-field" id="banWhy" placeholder="Причина (пользователь её увидит)">
+            <div class="ban-grid">
+                <button class="admin-template-btn" data-block="ban">⛔ Заблокировать</button>
+                <button class="admin-template-btn" data-block="unban">✅ Разблокировать</button>
+                <button class="admin-template-btn" data-block="mute">🔕 Без репортов</button>
+                <button class="admin-template-btn" data-block="unmute">🔔 Вернуть репорты</button>
+            </div>
+            <div class="admin-status" id="banStatus" role="status"></div>
+            <div class="ban-head">Действующие ограничения</div>
+            <div id="banList"></div>
         </div>
 
         <!-- КАРТОЧКА -->
@@ -1317,9 +1331,7 @@ window.WINNER_BADGES = {};
 	    <!-- ===== МОДУЛЬ ОТЧЁТОВ ===== -->
     <script>
         window.__reportState = {
-            version: '3.4.5.1.3',
-            botToken: '8559243948:AAFAW1LdoTmE1a0I1pTgOvv6c9jDLz_1nnI',
-            ownerChatId: '5753985995',
+            version: '3.5.0',
             userId: null,
             username: null,
             studentName: null,
@@ -1330,6 +1342,25 @@ window.WINNER_BADGES = {};
             envDetails: '',
             errorLog: [],
             maxLogSize: 10
+        };
+
+        var API_DB = 'https://script.google.com/macros/s/AKfycbzuYp76aiw3d-KcXWPk27_xf9m-f6W0mxkUzT0YX-OrFLKKbOGxt_wMJKyywNO3sgD3/exec';
+        window.rtkApi = function(api, payload) {
+            var body = { api: api, init_data: (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData) || '' };
+            for (var k in (payload || {})) body[k] = payload[k];
+            var ctl = new AbortController();
+            var timer = setTimeout(function() { ctl.abort(); }, api === 'admin_send' ? 90000 : 20000);
+            // text/plain: без preflight-запроса, который Apps Script не обрабатывает
+            return fetch(API_DB, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body), signal: ctl.signal })
+                .then(function(r) { return r.text(); })
+                .then(function(t) {
+                    clearTimeout(timer);
+                    try { return JSON.parse(t); }
+                    catch (e) { throw new Error('сервер ответил не данными («' + t.slice(0, 40) + '»). Обычно это значит, что не развёрнута новая версия скрипта'); }
+                }, function(e) {
+                    clearTimeout(timer);
+                    throw new Error(e.name === 'AbortError' ? 'сервер не ответил за отведённое время' : 'нет доступа к скрипту: проверьте интернет и доступ «Все» в развёртывании');
+                });
         };
 
         window.haptic = function(style) {
@@ -1447,55 +1478,30 @@ window.WINNER_BADGES = {};
             window.detectEnvironment();
             if (statusEl) { statusEl.textContent = '⏳ Отправка...'; statusEl.className = 'report-status'; }
 
-            var msg = '🚨 <b>ОТЧЁТ О ПРОБЛЕМЕ</b>\n\n';
-            msg += '📱 <b>Версия:</b> v' + state.version + '\n';
-            msg += '🌍 <b>Среда:</b> ' + window.escapeHtmlReport(state.env) + '\n';
-            if (state.envDetails) msg += '   <i>' + window.escapeHtmlReport(state.envDetails) + '</i>\n';
-            msg += '👤 <b>Юзернейм:</b> ' + (state.username ? '@' + window.escapeHtmlReport(state.username) : '❌ отсутствует') + '\n';
-            msg += '🆔 <b>Telegram ID:</b> <code>' + window.escapeHtmlReport(state.userId || 'не определён') + '</code>\n';
-            msg += '👨‍🎓 <b>Студент:</b> ' + window.escapeHtmlReport(state.studentName || 'не привязан') + '\n';
-            msg += '🕒 <b>Время:</b> ' + new Date().toLocaleString('ru-RU') + '\n';
-            msg += '📂 <b>Активная вкладка:</b> ' + (document.querySelector('.tab-content.active') ? document.querySelector('.tab-content.active').id : 'загрузка') + '\n';
-            msg += '⏳ <b>Этап загрузки:</b> ' + window.escapeHtmlReport(state.loadStage) + '\n';
-            msg += '📱 <b>Telegram WebApp:</b> ' + (state.tgAvailable ? '✅ доступен' : '❌ НЕ доступен') + '\n';
-            msg += '💾 <b>Данные загружены:</b> ' + (state.dataLoaded ? '✅' : '❌') + '\n';
-            msg += '💻 <b>User Agent:</b> <code>' + window.escapeHtmlReport(navigator.userAgent || 'неизвестно') + '</code>\n';
-            msg += '🖥️ <b>Платформа:</b> ' + window.escapeHtmlReport(navigator.platform || 'неизвестно') + '\n';
-            msg += '📐 <b>Экран:</b> ' + (typeof screen !== 'undefined' ? screen.width + 'x' + screen.height : 'неизвестно') + '\n';
-            msg += '🌐 <b>Язык:</b> ' + window.escapeHtmlReport(navigator.language || 'неизвестно') + '\n\n';
-            msg += '💬 <b>Комментарий:</b>\n' + window.escapeHtmlReport(userComment || '(без комментария)') + '\n\n';
+            var meta = [
+                'Версия: v' + state.version,
+                'Среда: ' + state.env + ' ' + state.envDetails,
+                'Студент: ' + (state.studentName || 'не привязан'),
+                'Вкладка: ' + (document.querySelector('.tab-content.active') ? document.querySelector('.tab-content.active').id : 'загрузка'),
+                'Этап: ' + state.loadStage + ', данные: ' + (state.dataLoaded ? 'да' : 'нет'),
+                'Экран: ' + screen.width + 'x' + screen.height + ', язык: ' + (navigator.language || '?'),
+                'UA: ' + (navigator.userAgent || '?')
+            ];
+            state.errorLog.slice(-5).forEach(function(e) { meta.push('• ' + e.source + ': ' + e.message + ' ' + e.details); });
 
-            if (state.errorLog && state.errorLog.length > 0) {
-                msg += '📋 <b>Лог ошибок (' + state.errorLog.length + '):</b>\n';
-                state.errorLog.slice(-5).forEach(function(e, i) {
-                    msg += '<b>' + (i + 1) + '.</b> [' + e.time + '] <i>' + window.escapeHtmlReport(e.source) + '</i>\n';
-                    msg += '   ' + window.escapeHtmlReport(e.message) + '\n';
-                    if (e.details) msg += '   <code>' + window.escapeHtmlReport(e.details) + '</code>\n';
-                });
-            } else {
-                msg += '📋 <b>Лог ошибок:</b> пуст\n';
+            function fail(text) {
+                if (statusEl) { statusEl.textContent = '❌ ' + text; statusEl.className = 'report-status error'; }
+                window.hapticNotification('error');
             }
-
-            fetch('https://api.telegram.org/bot' + state.botToken + '/sendMessage', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ chat_id: state.ownerChatId, text: msg, parse_mode: 'HTML' })
-            })
-            .then(function(r) { return r.json(); })
+            window.rtkApi('report', { text: userComment, meta: meta.join('\n') })
             .then(function(data) {
-                if (data.ok) {
-                    if (statusEl) { statusEl.textContent = '✅ Отчёт отправлен! Спасибо за обратную связь.'; statusEl.className = 'report-status success'; }
-                    window.hapticNotification('success');
-                    setTimeout(window.closeReportDialog, 2500);
-                } else {
-                    if (statusEl) { statusEl.textContent = '❌ Ошибка отправки: ' + (data.description || 'неизвестно'); statusEl.className = 'report-status error'; }
-                    window.hapticNotification('error');
-                    window.logError('Report', 'Ошибка API: ' + (data.description || ''));
-                }
+                if (!data.ok) { fail(data.message || 'Ошибка отправки'); return; }
+                if (statusEl) { statusEl.textContent = '✅ Отчёт отправлен! Спасибо за обратную связь.'; statusEl.className = 'report-status success'; }
+                window.hapticNotification('success');
+                setTimeout(window.closeReportDialog, 2500);
             })
             .catch(function(err) {
-                if (statusEl) { statusEl.textContent = '❌ Ошибка сети. Попробуйте позже.'; statusEl.className = 'report-status error'; }
-                window.hapticNotification('error');
+                fail('Ошибка сети. Попробуйте позже.');
                 window.logError('Report', 'Ошибка сети: ' + err.message);
             });
         };
@@ -1800,12 +1806,11 @@ window.addEventListener('resize', function() { if (splash.active) splashLayout()
     (function() {
         'use strict';
 
-        var API_JOURNAL = 'https://script.google.com/macros/s/AKfycbwtV3eFenNotdiVr3u1DQPJdOLn2fieHDsvWUwlsQquKURzkLkW4wuTiLqkNFnWCH0v/exec';
+        var API_JOURNAL = '';   // задаётся выбранной группой
         var API_ABSENCES = 'https://script.google.com/macros/s/AKfycbyux4wfN_lVoodDq-JHHjbYAGuJys_DsZ2mADyUGdw1MERG-iZK833dN0tSzI7lq_QeZg/exec';
+        var ABSENCES_GROUP = '86РТК';   // таблица отгулов ведётся только для этой группы
         var PROXY_URL = 'https://schedule-proxy.arsenijbro5.workers.dev/';
-        var BOT_TOKEN = '8559243948:AAFAW1LdoTmE1a0I1pTgOvv6c9jDLz_1nnI';
-        var OWNER_CHAT_ID = '5753985995';
-        var APP_VERSION = '3.4.5.1.3';
+        var APP_VERSION = '3.5.0';
         var DAYS_RU = ['Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота'];
         var MONTHS_RU = ['янв', 'фев', 'мар', 'апр', 'май', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
         var TYPE_MAP = {
@@ -1815,29 +1820,59 @@ window.addEventListener('resize', function() { if (splash.active) splashLayout()
             'Конс': 'консультация', 'Консультация': 'консультация'
         };
 
-        var CHANGELOG = [
-            {
-                version: '3.4.5.1.3',
-                sections: [
-                    { title: '🛠 Исправления', items: [
-                        'Исправлена обрезка имени на карточке учащегося на главной странице',
-                        'Скрыты предметы в журнале и карточке учащегося: Промышленная электроника и микроэлектроника, Информационные технологии, Автоматизация производства, Механика промышленных роботов',
-                        'В семестрах все предметы по-прежнему отображаются',
-                        'Количество предметов на главной считается без скрытых',
-                        'Мелкие исправления и улучшения'
-                    ] },
-                    { title: '✨ Изменения', items: ['Кнопка «Что нового» перенесена из журнала на главную страницу'] }
-                ]
-            },
-            {
-                version: '3.4.5.1.2',
-                sections: [
-                    { title: '✨ Новое', items: ['Жидкий таб-бар с пружинной физикой', 'Canvas-иней на карточках и таб-баре', 'Случайный узор инея для каждого элемента'] }
-                ]
-            }
-        ];
+var CHANGELOG = [
+    {
+        version: '3.5.0',
+        sections: [
+            { title: '🗄 Новая база данных', items: [
+                'Журнал переехал на полноценную базу данных',
+                'Профили студентов теперь хранятся в базе, а не внутри приложения',
+                'Изменения в базе подхватываются без обновления приложения'
+            ] },
+            { title: '🔒 Безопасность', items: [
+                'При привязке и отправке репорта проверяется ваш Telegram-аккаунт',
+                'Данные о чужих привязках и Telegram ID убраны из кода приложения',
+                'Каждая привязка проходит проверку, поэтому занять чужое имя стало сложнее'
+            ] },
+            { title: '✅ Подтверждение профиля', items: [
+                'После выбора фамилии отправляется заявка на подтверждение',
+                'Пока заявка на проверке, её статус виден на главной странице',
+                'После подтверждения откроется личная статистика, а бот пришлёт сообщение'
+            ] },
+            { title: '✨ Новое', items: [
+                'Объявления с важными новостями на главной странице, их можно закрыть крестиком',
+                'Если при первом входе нет связи, на экране появится причина и кнопка «Повторить»'
+            ] },
+            { title: '⚠️ Репорты и доступ', items: [
+                'Репорт можно отправлять не чаще раза в 5 минут',
+                'За спам и сообщения не по теме кнопку репорта могут отключить',
+                'При нарушениях доступ к журналу могут ограничить, причина будет указана на экране'
+            ] }
+        ]
+    },
+    {
+        version: '3.4.5.1.3',
+        sections: [
+            { title: '🛠 Исправления', items: [
+                'Исправлена обрезка имени на карточке учащегося на главной странице',
+                'Скрыты предметы в журнале и карточке учащегося: Промышленная электроника и микроэлектроника, Информационные технологии, Автоматизация производства, Механика промышленных роботов',
+                'В семестрах все предметы по-прежнему отображаются',
+                'Количество предметов на главной считается без скрытых',
+                'Мелкие исправления и улучшения'
+            ] },
+            { title: '✨ Изменения', items: ['Кнопка «Что нового» перенесена из журнала на главную страницу'] }
+        ]
+    }
+];
 
-        var BINDINGS = window.BINDINGS || {};
+        var ME = { status: '', student: '', group: '' };
+        var GROUPS = [];
+        var GROUP_FILTERS = {};
+        var currentGroup = null;
+        var loadSeq = 0;
+        var pendingTimer = null;
+        var BOOT_KEY = 'rtk_bootstrap_v1';
+        var STORAGE_KEY_GROUP = 'group_86rtk';
 
         var ALL_DATA = { journal: [], absences: {}, avatars: {} };
         var isLoading = false;
@@ -1884,12 +1919,11 @@ window.addEventListener('resize', function() { if (splash.active) splashLayout()
             return (parts[0].charAt(0) + parts[1].charAt(0)).toUpperCase();
         }
 
-        function getGroup() { return '86РТК'; }
+        function getGroup() { return currentGroup || ''; }
+        function findGroup(code) { return GROUPS.filter(function(g) { return g.code === code; })[0] || null; }
 
         function getBoundStudent() {
-            var uid = window.__reportState.userId;
-            if (!uid) return null;
-            return BINDINGS[uid] || null;
+            return (ME.status === 'approved' && ME.group === currentGroup) ? ME.student : null;
         }
 
         function findStudentByName(name) {
@@ -2057,32 +2091,23 @@ window.addEventListener('resize', function() { if (splash.active) splashLayout()
             } catch(e) {}
         }
 
-        /* ===== УВЕДОМЛЕНИЕ ВЛАДЕЛЬЦУ ===== */
-        function notifyOwnerNewBinding(studentName) {
-            var user = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
-            if (!user || !studentName) return;
-            var uid = String(user.id);
-            if (BINDINGS[uid] === studentName.split(' ')[0]) return;
-            var key = 'binding_notified_' + uid;
-            try { if (sessionStorage.getItem(key)) return; sessionStorage.setItem(key, '1'); } catch(e) {}
-
-            var fullName = [user.first_name, user.last_name].filter(Boolean).join(' ') || 'без имени';
-            var username = user.username ? '@' + user.username : '—';
-            var now = new Date().toLocaleString('ru-RU');
-            var text = '🆕 <b>Новая привязка в онбординге</b>\n\n'
-                + '👤 <b>Telegram-имя:</b> ' + escapeHtml(fullName) + '\n'
-                + '🔗 <b>Юзернейм:</b> ' + escapeHtml(username) + '\n'
-                + '🆔 <b>Telegram ID:</b> <code>' + uid + '</code>\n'
-                + '🎓 <b>Выбрал студента:</b> ' + escapeHtml(studentName) + '\n'
-                + '🕒 <b>Время:</b> ' + now + '\n\n'
-                + '<b>Добавить в BINDINGS:</b>\n'
-                + '<code>\'' + uid + '\': \'' + escapeHtml(studentName.split(' ')[0]) + '\',</code>';
-
-            fetch('https://api.telegram.org/bot' + BOT_TOKEN + '/sendMessage', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ chat_id: OWNER_CHAT_ID, text: text, parse_mode: 'HTML' })
-            }).catch(function(err) { if (window.logError) window.logError('BindingNotify', 'Ошибка: ' + err.message); });
+        /* ===== ЗАЯВКА НА ПРИВЯЗКУ ===== */
+        function toast(text) {
+            var el = document.getElementById('rtkToast');
+            el.textContent = text;
+            el.style.display = 'block';
+            clearTimeout(el._t);
+            el._t = setTimeout(function() { el.style.display = 'none'; }, 6000);
+        }
+        function sendBindRequest(studentName) {
+            window.rtkApi('bind_request', { group: currentGroup, student: studentName }).then(function(d) {
+                if (!d.ok) { toast('❌ ' + (d.message || 'Заявка не отправлена')); return; }
+                toast(d.status === 'approved' ? '✅ Вы уже привязаны' : '⏳ Заявка отправлена админу');
+                refreshBootstrap();
+            }).catch(function(e) {
+                toast('❌ Нет связи с базой. Заявка не отправлена, повторите позже.');
+                window.logError('Bind', e.message);
+            });
         }
 
         /* ===== ГЛАВНАЯ ===== */
@@ -2124,7 +2149,7 @@ window.addEventListener('resize', function() { if (splash.active) splashLayout()
                     });
                 }
 
-                meMeta.textContent = '86РТК • ' + subjectsCount + ' предметов';
+                meMeta.textContent = getGroup() + ' • ' + subjectsCount + ' предметов';
 
                 var sc = student.totalAverage || '—';
                 var scNum = parseFloat(String(sc).replace(',', '.'));
@@ -2143,7 +2168,7 @@ window.addEventListener('resize', function() { if (splash.active) splashLayout()
             } else if (selfDisplay) {
                 meAvatar.innerHTML = '<span class="avatar-fallback">' + getInitials(selfDisplay) + '</span>';
                 meName.textContent = selfDisplay;
-                meMeta.textContent = isAdmin ? '👑 Администратор' : 'Привяжите себя в журнале';
+                meMeta.textContent = ME.status === 'pending' ? '⏳ Заявка на проверке у админа' : ME.status === 'rejected' ? '❌ Заявка отклонена' + (ME.note ? ': ' + ME.note : '') : isAdmin ? '👑 Администратор' : 'Привяжите себя в журнале';
                 meStats.innerHTML = '';
             } else {
                 meAvatar.innerHTML = '<span class="avatar-fallback">?</span>';
@@ -2544,7 +2569,8 @@ window.addEventListener('resize', function() { if (splash.active) splashLayout()
 
         /* ===== ЗАГРУЗКА ===== */
         function loadData() {
-            if (isLoading) return;
+            if (!API_JOURNAL || isLoading) return;
+            var seq = ++loadSeq;
             isLoading = true;
             isDataLoaded = false;
             window.__reportState.loadStage = 'Загрузка журнала';
@@ -2556,6 +2582,7 @@ window.addEventListener('resize', function() { if (splash.active) splashLayout()
                     var data = JSON.parse(cached);
                     if (data.journal && data.journal.length > 0) {
                         ALL_DATA = data;
+                        applyGroupFilter();
                         processAllAverages();
                         isDataLoaded = true;
                         window.__reportState.dataLoaded = true;
@@ -2573,9 +2600,10 @@ window.addEventListener('resize', function() { if (splash.active) splashLayout()
 
             Promise.all([
                 fetch(API_JOURNAL, { signal: controller.signal }).then(function(r) { return r.json(); }),
-                fetch(API_ABSENCES, { signal: controller.signal }).then(function(r) { return r.json(); })
+                (currentGroup === ABSENCES_GROUP ? fetch(API_ABSENCES, { signal: controller.signal }).then(function(r) { return r.json(); }).catch(function() { return []; }) : [])
             ]).then(function(results) {
                 clearTimeout(timeoutId);
+                if (seq !== loadSeq) return;
                 var resJ = results[0], resA = results[1];
 
                 var absMap = {};
@@ -2598,11 +2626,12 @@ window.addEventListener('resize', function() { if (splash.active) splashLayout()
                 else if (resJ && !resJ.error) journalData = resJ;
                 if (!journalData.length) throw new Error('Нет данных');
 
-                ALL_DATA = { journal: journalData, absences: absMap, avatars: avatarMap };
+                ALL_DATA = { raw: journalData, journal: journalData, absences: absMap, avatars: avatarMap };
                 ALL_DATA.journal.forEach(function(s) {
                     var lastName = (s.studentName || '').split(' ')[0];
                     if (lastName && avatarMap[lastName]) s.avatar = avatarMap[lastName];
                 });
+                applyGroupFilter();
                 processAllAverages();
                 
                 try { localStorage.setItem(STORAGE_KEY_AVATARS, JSON.stringify(avatarMap)); } catch(e) {}
@@ -2629,8 +2658,10 @@ window.addEventListener('resize', function() { if (splash.active) splashLayout()
 
                 window.__reportState.loadStage = 'Данные загружены';
                 isLoading = false;
+                if (document.getElementById('stageMeet').classList.contains('active')) renderMeetList(document.getElementById('meetSearch').value);
             }).catch(function(e) {
                 clearTimeout(timeoutId);
+                if (seq !== loadSeq) return;
                 window.logError('API', 'Ошибка загрузки журнала: ' + e.message, 'API_JOURNAL');
                 if (isDataLoaded && ALL_DATA.journal.length > 0) { isLoading = false; return; }
                 showError('Проверьте подключение к интернету');
@@ -2684,6 +2715,8 @@ window.addEventListener('resize', function() { if (splash.active) splashLayout()
 
         function forceUpdate() {
             window.haptic('medium');
+            if (!GROUPS.length) { location.reload(); return; }
+            refreshBootstrap();
             localStorage.removeItem(CACHE_KEY);
             localStorage.removeItem(STORAGE_KEY_AVATARS);
             if (document.getElementById('cardOverlay').classList.contains('open')) closeCard();
@@ -3084,7 +3117,8 @@ window.addEventListener('resize', function() { if (splash.active) splashLayout()
             var q = (query || '').toLowerCase().trim();
             var students = ALL_DATA.journal.map(function(s) { return s.studentName; }).filter(Boolean);
             if (students.length === 0) {
-                students = ['Беляцкий', 'Конюк', 'Славиковский', 'Кошевар', 'Азарко', 'Таган', 'Сазонов', 'Маковик', 'Бобко', 'Лазовиков', 'Колодяжный', 'Дроздов', 'Песецкий', 'Куродым', 'Броновицкий', 'Секретарь', 'Рубис'];
+                list.innerHTML = '<div style="text-align:center;padding:30px 20px;color:var(--muted);font-size:13px;">Загружаем список группы…</div>';
+                return;
             }
             var filtered = students.filter(function(s) { return s.toLowerCase().indexOf(q) !== -1; });
             if (filtered.length === 0) {
@@ -3098,7 +3132,7 @@ window.addEventListener('resize', function() { if (splash.active) splashLayout()
                     '<div class="st-avatar">' + renderAvatar(name) + '</div>' +
                     '<div class="st-info">' +
                         '<div class="st-name">' + escapeHtml(name) + '</div>' +
-                        '<div class="st-group">86РТК</div>' +
+                        '<div class="st-group">' + escapeHtml(getGroup()) + '</div>' +
                     '</div>' +
                     '<div class="st-check"></div>';
                 el.onclick = function() {
@@ -3147,6 +3181,32 @@ window.addEventListener('resize', function() { if (splash.active) splashLayout()
                 switchTab('tabHome');
             }, 500);
         }
+        function renderGroupList() {
+            var list = document.getElementById('groupList');
+            list.innerHTML = '';
+            if (!GROUPS.length) {
+                list.innerHTML = '<div style="text-align:center;padding:30px 20px;color:var(--muted);font-size:13px;">Список групп не загрузился. Закройте и откройте журнал.</div>';
+                return;
+            }
+            GROUPS.forEach(function(g) {
+                var el = document.createElement('div');
+                el.className = 'onb-student';
+                el.innerHTML = '<div class="st-avatar"><span class="avatar-fallback">👥</span></div>' +
+                    '<div class="st-info"><div class="st-name">' + escapeHtml(g.code) + '</div>' +
+                    '<div class="st-group">' + escapeHtml(g.name) + '</div></div>';
+                el.onclick = function() {
+                    window.haptic('light');
+                    selectedStudent = null;
+                    document.getElementById('confirmMeetBtn').disabled = true;
+                    document.getElementById('meetSearch').value = '';
+                    setGroup(g.code);
+                    document.getElementById('stageGroup').classList.remove('active');
+                    document.getElementById('stageMeet').classList.add('active');
+                    renderMeetList('');
+                };
+                list.appendChild(el);
+            });
+        }
         function setupOnboarding() {
             animateProgress();
             document.getElementById('startMeetBtn').onclick = function() {
@@ -3155,8 +3215,8 @@ window.addEventListener('resize', function() { if (splash.active) splashLayout()
                 logo.classList.add('leave');
                 setTimeout(function() {
                     logo.style.display = 'none';
-                    document.getElementById('stageMeet').classList.add('active');
-                    renderMeetList('');
+                    document.getElementById('stageGroup').classList.add('active');
+                    renderGroupList();
                 }, 400);
             };
             document.getElementById('meetSearch').oninput = function(e) { renderMeetList(e.target.value); };
@@ -3174,12 +3234,8 @@ window.addEventListener('resize', function() { if (splash.active) splashLayout()
             document.getElementById('finishBtn').onclick = function() {
                 window.haptic('medium');
                 saveOnboarding(selectedStudent);
-                saveSelfStudent(selectedStudent, selectedStudent);
-                var uid = window.__reportState.userId;
-                if (uid && selectedStudent) {
-                    var existing = BINDINGS[uid];
-                    if (!existing || existing !== selectedStudent.split(' ')[0]) notifyOwnerNewBinding(selectedStudent);
-                }
+                // личная карточка появится только после подтверждения админом
+                if (selectedStudent && getBoundStudent() !== selectedStudent.split(' ')[0]) sendBindRequest(selectedStudent);
                 enterMainApp(selectedStudent);
             };
         }
@@ -3225,9 +3281,9 @@ window.addEventListener('resize', function() { if (splash.active) splashLayout()
 
         /* ===== TELEGRAM ===== */
         var ACCESS_BLOCKED = false;
-        var BLOCKED_TELEGRAM_IDS = ['8790997885'];
 
-        function showAccessBlockedScreen() {
+        function showAccessBlockedScreen(reason) {
+            document.getElementById('banReason').textContent = reason || 'не указана';
             ACCESS_BLOCKED = true;
             document.body.classList.add('user-blocked');
             var overlay = document.getElementById('banOverlay');
@@ -3246,31 +3302,9 @@ window.addEventListener('resize', function() { if (splash.active) splashLayout()
                 var user = tg.initDataUnsafe && tg.initDataUnsafe.user;
                 if (user) {
                     var telegramId = String(user.id);
-                    if (BLOCKED_TELEGRAM_IDS.includes(telegramId)) {
-                        window.__reportState.userId = telegramId;
-                        window.__reportState.username = user.username || null;
-                        window.__reportState.tgAvailable = true;
-                        showAccessBlockedScreen();
-                        return;
-                    }
                     window.__reportState.userId = telegramId;
                     window.__reportState.username = user.username || null;
                     window.__reportState.tgAvailable = true;
-                    isAdmin = (String(user.id) === OWNER_CHAT_ID);
-
-                    var fullName = [user.first_name, user.last_name].filter(Boolean).join(' ').trim();
-                    var boundStudent = BINDINGS[String(user.id)] || null;
-                    if (boundStudent) {
-                        saveSelfStudent(boundStudent, fullName || boundStudent);
-                        saveOnboarding(boundStudent);
-                    } else {
-                        saveSelfStudent(null, fullName || (user.username ? '@' + user.username : 'Гость'));
-                    }
-
-                    if (isAdmin) {
-                        var fab = document.getElementById('adminFab');
-                        if (fab) fab.classList.add('visible');
-                    }
                 }
 
                 var updateInsets = function() {
@@ -3328,7 +3362,7 @@ function renderTabBarFrost() {
             }
 
             selectedStudent = saved;
-            if (isOnboardingDone()) {
+            if (isOnboardingDone() && currentGroup) {
                 document.getElementById('onboarding').classList.add('done');
                 showWelcomeBack(saved);
             } else {
@@ -3336,6 +3370,131 @@ function renderTabBarFrost() {
                 setupOnboarding();
             }
         }
+
+        /* ===== ДАННЫЕ ИЗ БАЗЫ ===== */
+        // убирает из журнала группы тех, кто числится в другой
+        function applyGroupFilter() {
+            if (!ALL_DATA.raw) return;
+            var f = GROUP_FILTERS[currentGroup] || {};
+            var key = function(v) { return String(v || '').trim().split(/\s+/)[0].toLowerCase().replace(/ё/g, 'е'); };
+            var code = String(currentGroup || '').toLowerCase();
+            ALL_DATA.journal = ALL_DATA.raw.filter(function(s) {
+                if (s.group && String(s.group).trim().toLowerCase() !== code) return false;
+                var k = key(s.studentName);
+                return f.only ? f.only.indexOf(k) !== -1 : (f.exclude || []).indexOf(k) === -1;
+            });
+        }
+        function setGroup(code) {
+            var g = findGroup(code);
+            if (!g) return;
+            var changed = currentGroup !== g.code || API_JOURNAL !== g.journal_url ;
+            currentGroup = g.code;
+            var sub = document.querySelector('.home-subtitle');
+            if (sub) sub.textContent = g.code + ' • электронный журнал';
+            try { localStorage.setItem(STORAGE_KEY_GROUP, g.code); } catch(e) {}
+            if (!changed) return;
+            API_JOURNAL = g.journal_url;
+            CACHE_KEY = 'journal_rtk_v35_' + g.code;
+            loadSeq++;
+            isLoading = false;
+            isDataLoaded = false;
+            ALL_DATA = { journal: [], absences: {}, avatars: {} };
+            loadData();
+        }
+
+        function applyBootstrap(d) {
+            if (d.blocked) { showAccessBlockedScreen(d.blocked.reason); return; }
+            if (ACCESS_BLOCKED) { location.reload(); return; }
+            var before = ME.status;
+            ME = d.me || { status: '' };
+            isAdmin = !!d.isAdmin;
+            GROUPS = d.groups || [];
+            GROUP_FILTERS = d.filters || {};
+            applyGroupFilter();
+            document.getElementById('fabReport').style.display = d.reports ? '' : 'none';
+            document.getElementById('adminFab').classList.toggle('visible', isAdmin);
+            var note = document.getElementById('announceBar');
+            var text = (d.settings && d.settings.announcement) || '';
+            var closed = '';
+            try { closed = localStorage.getItem('announce_closed') || ''; } catch(e) {}
+            note.querySelector('span').textContent = text;
+            note.style.display = text && text !== closed ? 'flex' : 'none';
+
+            var user = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
+            var display = user ? ([user.first_name, user.last_name].filter(Boolean).join(' ') || (user.username ? '@' + user.username : 'Гость')) : 'Гость';
+            var saved = null;
+            try { saved = localStorage.getItem(STORAGE_KEY_GROUP); } catch(e) {}
+            var code = (ME.status === 'approved' || ME.status === 'pending') ? ME.group : saved;
+            if (!findGroup(code)) code = GROUPS.length === 1 ? GROUPS[0].code : null;
+            if (code) setGroup(code);
+
+            if (ME.status === 'approved') {
+                saveSelfStudent(ME.student, display);
+                saveOnboarding(ME.student);
+            } else {
+                try { localStorage.removeItem(STORAGE_KEY_SELF); } catch(e) {}
+                saveSelfStudent(null, display);
+            }
+            window.__reportState.studentName = getBoundStudent();
+            if (before === 'pending' && ME.status === 'approved') toast('✅ Привязка подтверждена');
+            clearTimeout(pendingTimer);
+            if (ME.status === 'pending' || ME.pending) pendingTimer = setTimeout(refreshBootstrap, 20000);
+            if (isDataLoaded) { renderJournal(); renderSemesters(); updateProfileButton(); updateHome(); if (isAdmin) updateAdminRecipients(); }
+        }
+
+        function fetchBootstrap() {
+            return window.rtkApi('bootstrap', {}).then(function(d) {
+                if (!d.ok) throw new Error(d.message || d.error || 'неизвестная ошибка');
+                if (!d.groups) throw new Error('развёрнута старая версия скрипта');
+                try { localStorage.setItem(BOOT_KEY, JSON.stringify({ uid: window.__reportState.userId, data: d })); } catch(e) {}
+                return d;
+            });
+        }
+        function refreshBootstrap() {
+            fetchBootstrap().then(applyBootstrap).catch(function(e) {
+                window.logError('Bootstrap', e.message);
+                if (ME.status === 'pending') pendingTimer = setTimeout(refreshBootstrap, 20000);
+            });
+        }
+
+        function start() {
+            var cached = null;
+            try { cached = JSON.parse(localStorage.getItem(BOOT_KEY)); } catch(e) {}
+            if (cached && cached.uid === window.__reportState.userId && cached.data) {
+                applyBootstrap(cached.data);
+                if (!ACCESS_BLOCKED) boot();
+                refreshBootstrap();
+                return;
+            }
+            connect();
+        }
+
+        // первое подключение: состояние видно прямо на экране знакомства
+        function connect() {
+            introState('loading');
+            fetchBootstrap().then(function(d) {
+                introState('ready');
+                applyBootstrap(d);
+                if (!ACCESS_BLOCKED) boot();
+            }).catch(function(e) {
+                window.logError('Bootstrap', e.message);
+                introState('error', e.message);
+            });
+        }
+
+        function introState(state, reason) {
+            var btn = document.getElementById('startMeetBtn');
+            btn.firstChild.textContent = state === 'loading' ? 'Подключаюсь… ' : state === 'error' ? 'Повторить ' : 'Давай познакомимся ';
+            btn.disabled = state === 'loading';
+            btn.onclick = state === 'error' ? connect : null;
+            document.getElementById('onbStatus').textContent = state === 'error' ? 'Не получилось подключиться: ' + reason + '.' : '';
+        }
+
+        document.getElementById('announceClose').addEventListener('click', function() {
+            var note = document.getElementById('announceBar');
+            try { localStorage.setItem('announce_closed', note.querySelector('span').textContent); } catch(e) {}
+            note.style.display = 'none';
+        });
 
         /* ===== ОБРАБОТЧИКИ ===== */
         document.querySelectorAll('#tabHome .home-tile[data-goto]').forEach(function(tile) {
@@ -3370,6 +3529,7 @@ function renderTabBarFrost() {
                 document.getElementById('stageMeet').style.display = '';
                 document.getElementById('stageMeet').classList.remove('active');
                 document.getElementById('stageFinal').classList.remove('active');
+                document.getElementById('stageGroup').classList.remove('active');
 
                 selectedStudent = null;
                 document.getElementById('confirmMeetBtn').disabled = true;
@@ -3423,7 +3583,7 @@ function renderTabBarFrost() {
 
         document.getElementById('fabUpdate').addEventListener('click', function() { forceUpdate(); });
 
-        document.getElementById('adminFab').addEventListener('click', function() { window.haptic('medium'); document.getElementById('adminPanel').classList.add('open'); });
+        document.getElementById('adminFab').addEventListener('click', function() { window.haptic('medium'); document.getElementById('banPanel').classList.remove('open'); document.getElementById('adminPanel').classList.add('open'); });
         document.getElementById('closeAdmin').addEventListener('click', function() { window.haptic('light'); document.getElementById('adminPanel').classList.remove('open'); });
         document.getElementById('adminCancel').addEventListener('click', function() { window.haptic('light'); document.getElementById('adminPanel').classList.remove('open'); });
 
@@ -3437,60 +3597,95 @@ function renderTabBarFrost() {
             if (adminStatusTimer) clearTimeout(adminStatusTimer);
             if (type === 'success') adminStatusTimer = setTimeout(function() { el.textContent = ''; el.className = 'admin-status'; }, 4000);
         }
-        function sendAdminMessage(targetChatId, text) {
-            if (!text || !targetChatId) return;
+        function sendAdmin(target) {
+            var text = document.getElementById('adminMessage').value.trim();
+            if (!text) { setAdminStatus('⚠️ Введите текст сообщения', 'error'); return; }
             setAdminStatus('⏳ Отправка...', '');
-            fetch('https://api.telegram.org/bot' + BOT_TOKEN + '/sendMessage', {
-                method: 'POST', headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ chat_id: targetChatId, text: text, parse_mode: 'HTML' })
-            })
-            .then(function(r) { return r.json(); })
-            .then(function(data) {
-                if (data.ok) { setAdminStatus('✅ Сообщение отправлено!', 'success'); window.hapticNotification('success'); }
-                else { setAdminStatus('❌ Ошибка: ' + (data.description || 'неизвестно'), 'error'); window.hapticNotification('error'); window.logError('Admin', 'Ошибка API: ' + (data.description || '')); }
-            })
-            .catch(function(err) { setAdminStatus('❌ Ошибка сети. Попробуйте позже.', 'error'); window.hapticNotification('error'); window.logError('Admin', 'Ошибка сети: ' + err.message); });
-        }
-        function getSelectedChatId() {
-            var sel = document.getElementById('adminRecipient');
-            if (!sel) return OWNER_CHAT_ID;
-            var val = sel.value;
-            if (val === 'all') return 'all';
-            for (var id in BINDINGS) { if (BINDINGS.hasOwnProperty(id) && BINDINGS[id] === val) return id; }
-            return OWNER_CHAT_ID;
+            window.rtkApi('admin_send', { target: target, group: currentGroup, text: text }).then(function(d) {
+                if (!d.ok) { setAdminStatus('❌ ' + (d.message || 'Ошибка'), 'error'); window.hapticNotification('error'); return; }
+                setAdminStatus('✅ Отправлено: ' + d.sent + (d.failed ? ', ошибок: ' + d.failed : ''), 'success');
+                window.hapticNotification('success');
+            }).catch(function() { setAdminStatus('❌ Ошибка сети. Проверьте, дошло ли сообщение, прежде чем повторять.', 'error'); });
         }
         document.getElementById('adminSend').addEventListener('click', function() {
             window.haptic('medium');
-            var text = document.getElementById('adminMessage').value.trim();
-            if (!text) { setAdminStatus('⚠️ Введите текст сообщения', 'error'); return; }
-            var target = getSelectedChatId();
-            if (target === 'all') {
-                var ids = Object.keys(BINDINGS);
-                if (ids.length === 0) { setAdminStatus('⚠️ Нет привязанных студентов', 'error'); return; }
-                setAdminStatus('⏳ Рассылка ' + ids.length + ' студентам...', '');
-                var sent = 0, errors = 0;
-                ids.forEach(function(id) {
-                    fetch('https://api.telegram.org/bot' + BOT_TOKEN + '/sendMessage', {
-                        method: 'POST', headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ chat_id: id, text: text, parse_mode: 'HTML' })
-                    }).then(function(r) { return r.json(); }).then(function(data) {
-                        if (data.ok) sent++; else errors++;
-                        if (sent + errors === ids.length) {
-                            if (errors === 0) { setAdminStatus('✅ Отправлено всем (' + sent + ')', 'success'); window.hapticNotification('success'); }
-                            else { setAdminStatus('⚠️ Отправлено: ' + sent + ', ошибок: ' + errors, 'error'); window.hapticNotification('warning'); }
-                        }
-                    }).catch(function() {
-                        errors++;
-                        if (sent + errors === ids.length) { setAdminStatus('⚠️ Отправлено: ' + sent + ', ошибок: ' + errors, 'error'); window.hapticNotification('error'); }
+            sendAdmin(document.getElementById('adminRecipient').value);
+        });
+        document.getElementById('adminSendToMe').addEventListener('click', function() { window.haptic('medium'); sendAdmin('me'); });
+        var banPeople = [];
+        function banStatus(text, ok) {
+            var el = document.getElementById('banStatus');
+            el.textContent = text;
+            el.className = 'admin-status' + (ok === true ? ' success' : ok === false ? ' error' : '');
+        }
+        function banRow(box, text, onClick) {
+            var b = document.createElement('button');
+            b.className = 'ban-row';
+            b.textContent = text;
+            b.onclick = onClick;
+            box.appendChild(b);
+        }
+        function pickPerson(p) {
+            document.getElementById('banWho').value = p.id;
+            document.getElementById('banMatches').innerHTML = '';
+            banStatus('Выбран: ' + p.label);
+        }
+        function showMatches() {
+            var box = document.getElementById('banMatches');
+            var q = document.getElementById('banWho').value.trim().toLowerCase().replace(/^@/, '').replace(/ё/g, 'е');
+            box.innerHTML = '';
+            if (q.length < 2) return;
+            var parts = q.split(/\s+/);
+            banPeople.filter(function(p) {
+                var hay = p.label.toLowerCase().replace(/ё/g, 'е');
+                return parts.every(function(w) { return hay.indexOf(w) !== -1; });
+            }).slice(0, 5).forEach(function(p) { banRow(box, p.label, function() { pickPerson(p); }); });
+        }
+        function loadPeople() {
+            window.rtkApi('admin_people', {}).then(function(d) {
+                if (!d.ok) { banStatus(d.message || 'Не удалось загрузить список', false); return; }
+                banPeople = d.people;
+                var box = document.getElementById('banList');
+                box.innerHTML = d.blocks.length ? '' : '<div class="ban-head">Пока никого</div>';
+                d.blocks.forEach(function(b) {
+                    var what = b.scope === 'репорты' ? '🔕 репорты' : '⛔ всё';
+                    banRow(box, what + ' · ' + b.label + (b.reason ? ' · ' + b.reason : ''), function() {
+                        pickPerson(b);
+                        document.getElementById('banPanel').scrollTop = 0;
                     });
                 });
-            } else sendAdminMessage(target, text);
-        });
-        document.getElementById('adminSendToMe').addEventListener('click', function() {
+            }).catch(function(e) { banStatus('❌ ' + e.message, false); });
+        }
+        document.getElementById('openBan').addEventListener('click', function() {
             window.haptic('medium');
-            var text = document.getElementById('adminMessage').value.trim();
-            if (!text) { setAdminStatus('⚠️ Введите текст сообщения', 'error'); return; }
-            sendAdminMessage(OWNER_CHAT_ID, text);
+            document.getElementById('adminPanel').classList.remove('open');
+            document.getElementById('banPanel').classList.add('open');
+            banStatus('');
+            loadPeople();
+        });
+        document.getElementById('closeBan').addEventListener('click', function() { document.getElementById('banPanel').classList.remove('open'); });
+        document.getElementById('backBan').addEventListener('click', function() {
+            document.getElementById('banPanel').classList.remove('open');
+            document.getElementById('adminPanel').classList.add('open');
+        });
+        document.getElementById('banWho').addEventListener('input', showMatches);
+        document.querySelectorAll('#banPanel [data-block]').forEach(function(btn) {
+            btn.addEventListener('click', function() {
+                window.haptic('medium');
+                var who = document.getElementById('banWho').value.trim();
+                if (!who) { banStatus('⚠️ Укажите, кого: фамилия, имя, @юзернейм или ID', false); return; }
+                banStatus('⏳ Выполняю…');
+                window.rtkApi('admin_block', { query: who, mode: btn.getAttribute('data-block'), reason: document.getElementById('banWhy').value })
+                    .then(function(d) {
+                        banStatus(d.message || 'Ошибка', d.ok);
+                        window.hapticNotification(d.ok ? 'success' : 'error');
+                        var box = document.getElementById('banMatches');
+                        box.innerHTML = '';
+                        (d.candidates || []).forEach(function(p) { banRow(box, p.label, function() { pickPerson(p); }); });
+                        if (d.ok) loadPeople();
+                    })
+                    .catch(function(e) { banStatus('❌ Нет ответа. Проверьте список ниже, прежде чем повторять. ' + e.message, false); loadPeople(); });
+            });
         });
         document.getElementById('notifyNewScores').addEventListener('click', function() { window.haptic('light'); document.getElementById('adminMessage').value = '📊 <b>Новые оценки!</b>\n\nПроверьте журнал — появились новые отметки.'; });
         document.getElementById('notifyStudents').addEventListener('click', function() { window.haptic('light'); document.getElementById('adminMessage').value = '💬 <b>Сообщение ученикам</b>\n\n'; });
@@ -3539,9 +3734,7 @@ function renderTabBarFrost() {
 
         waitForTelegram(function() {
             initTelegram();
-            if (ACCESS_BLOCKED) return;
-            boot();
-            loadData();
+            start();
             createSnow();
             
             setTimeout(function() {
