@@ -3735,4 +3735,122 @@ function renderTabBarFrost() {
         document.getElementById('notifyNewScores').addEventListener('click', function() { window.haptic('light'); document.getElementById('adminMessage').value = '📊 <b>Новые оценки!</b>\n\nПроверьте журнал — появились новые отметки.'; });
         document.getElementById('notifyStudents').addEventListener('click', function() { window.haptic('light'); document.getElementById('adminMessage').value = '💬 <b>Сообщение ученикам</b>\n\n'; });
         document.getElementById('notifyTomorrowSchedule').addEventListener('click', function() { window.haptic('light'); document.getElementById('adminMessage').value = '📅 <b>Расписание на завтра</b>\n\nНе забудьте проверить расписание перед парами!'; });
-        document.getElementById('notifyNextWeek').addEventListener('click', functi
+        document.getElementById('notifyNextWeek').addEventListener('click', function() { window.haptic('light'); document.getElementById('adminMessage').value = '📆 <b>Расписание на следующую неделю</b>\n\nОпубликовано расписание на следующую неделю. Проверьте!'; });
+
+        window.toggleMarks = function(id) { var el = document.getElementById(id); if (el) el.classList.toggle('open'); };
+        window.closeCard = closeCard;
+        window.forceUpdate = forceUpdate;
+        window.openStudentSemesters = openStudentSemesters;
+
+        function updateAdminRecipients() {
+            var sel = document.getElementById('adminRecipient');
+            if (!sel) return;
+            sel.innerHTML = '<option value="all">📢 Всем студентам</option>';
+            ALL_DATA.journal.forEach(function(s) {
+                if (s.studentName) {
+                    var opt = document.createElement('option');
+                    opt.value = s.studentName;
+                    opt.textContent = s.studentName;
+                    sel.appendChild(opt);
+                }
+            });
+        }
+
+        /* ===== СНЕГОПАД ===== */
+        function createSnow() {
+            var container = document.getElementById('snowfall');
+            if (!container) return;
+            container.innerHTML = ''; 
+            var count = 83;
+            for (var i = 0; i < count; i++) {
+                var snowflake = document.createElement('div');
+                snowflake.className = 'snowflake';
+                var size = Math.random() * 2 + 1;
+                snowflake.style.width = size + 'px';
+                snowflake.style.height = size + 'px';
+                snowflake.style.left = Math.random() * 100 + 'vw';
+                var duration = Math.random() * 10 + 5;
+                snowflake.style.animationDuration = duration + 's';
+                snowflake.style.animationDelay = Math.random() * 15 + 's';
+                snowflake.style.opacity = Math.random() * 0.7 + 0.3;
+                container.appendChild(snowflake);
+            }
+        }
+
+        waitForTelegram(function() {
+            initTelegram();
+            start();
+            createSnow();
+            
+            setTimeout(function() {
+    updateTabLayout();
+    lastTime = performance.now();
+    requestAnimationFrame(animateTab);
+    renderTabBarFrost();
+        window.addEventListener('resize', function() { updateTabLayout(); renderTabBarFrost(); });
+}, 100);
+        });
+
+    })();
+    
+
+</script>
+
+<div id="identityRuleModal" aria-hidden="true">
+  <div class="identity-rule-dialog" role="dialog" aria-modal="true" aria-labelledby="identityRuleTitle">
+    <div class="identity-rule-icon">📢</div>
+    <h2 id="identityRuleTitle">Важное правило турнира!</h2>
+    <p>Чтобы таблица рейтинга оставалась честной, вводится строгое правило по никнеймам и аккаунтам:</p>
+    <ul>
+      <li><b>Только свои данные:</b> играем строго под своим реальным именем/фамилией (чтобы было понятно, кому вручать призы и значок победителя).</li>
+      <li><b>Никаких фейков и двойников:</b> запрещено использовать вымышленные имена, создавать твинки и тем более ставить чужое имя уже участвующего человека.</li>
+    </ul>
+    <p class="identity-rule-warning">За попытку запутать рейтинг или выдать себя за другого участника (имперсонацию) — <b>моментальный бан и обнуление очков</b>.</p>
+    <p class="identity-rule-footer">Всем честной игры! 🐧❄️</p>
+    <div class="identity-rule-countdown" id="identityRuleCountdown" aria-live="polite">Ознакомьтесь с правилом. Кнопка станет доступна через 5 секунд.</div>
+    <button class="identity-rule-ok" id="identityRuleOk" type="button" disabled>Понятно · 5</button>
+  </div>
+</div>
+<script id="identityRuleParentScript">
+(function(){
+  var KEY='rtk86_identity_rule_notice_v2_seen', timer=null, remaining=5;
+  function close(){
+    var modal=document.getElementById('identityRuleModal');
+    var ok=document.getElementById('identityRuleOk');
+    if(!modal || !ok || ok.disabled) return;
+    if(timer){clearInterval(timer);timer=null;}
+    modal.classList.remove('open');
+    modal.setAttribute('aria-hidden','true');
+  }
+  window.showIdentityRuleNotice=function(){
+    var modal=document.getElementById('identityRuleModal');
+    if(!modal || localStorage.getItem(KEY)==='1') return;
+    localStorage.setItem(KEY,'1');
+    var count=document.getElementById('identityRuleCountdown');
+    var ok=document.getElementById('identityRuleOk');
+    remaining=5;
+    ok.disabled=true;
+    ok.textContent='Понятно · '+remaining;
+    count.textContent='Пожалуйста, ознакомьтесь с правилом. Закрыть окно можно будет через '+remaining+' сек.';
+    modal.classList.add('open');
+    modal.setAttribute('aria-hidden','false');
+    if(timer) clearInterval(timer);
+    timer=setInterval(function(){
+      remaining--;
+      if(remaining>0){
+        ok.textContent='Понятно · '+remaining;
+        count.textContent='Ознакомьтесь с правилом. Кнопка станет доступна через '+remaining+' сек.';
+        return;
+      }
+      clearInterval(timer); timer=null;
+      ok.disabled=false;
+      ok.textContent='Понятно';
+      count.textContent='Теперь вы можете подтвердить ознакомление и закрыть это окно.';
+    },1000);
+  };
+  var ok=document.getElementById('identityRuleOk');
+  if(ok) ok.addEventListener('click',close);
+})();
+</script>
+</body>
+</html>
